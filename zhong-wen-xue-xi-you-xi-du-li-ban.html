@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="中文游戏" />
+    <link rel="icon" href="data:," />
+    <title>中文学习游戏 · 独立版</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e8f6ff;
+        --surface: #ffffff;
+        --surface-alt: #f0faff;
+        --text: #14342b;
+        --dim: #52766a;
+        --border: #cde9dd;
+        --accent: #16a34a;
+        --on-accent: #ffffff;
+        --coral: #ff6b57;
+        --sunny: #ffc531;
+        --green-bg: #f0fdf4;
+        --green-line: #22c55e;
+        --green-text: #15803d;
+        --red-bg: #fef2f2;
+        --red-line: #ef4444;
+        --red-text: #b91c1c;
+        --red-soft: #fecaca;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b2530;
+          --surface: #123240;
+          --surface-alt: #173d4f;
+          --text: #eafaf2;
+          --dim: #a8cabd;
+          --border: #235263;
+          --accent: #22c55e;
+          --on-accent: #06281a;
+          --green-bg: #052e16;
+          --green-text: #86efac;
+          --red-bg: #450a0a;
+          --red-text: #fca5a5;
+          --red-soft: #7f1d1d;
+        }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system,
+          "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .zh { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", ui-rounded, system-ui, sans-serif; }
+      #app { max-width: 1024px; margin: 0 auto; padding: 20px 18px 48px; }
+      button {
+        font: inherit; color: inherit; background: none; border: none; cursor: pointer;
+        min-height: 3.5rem; touch-action: manipulation; padding: 0;
+      }
+      button:active { transform: translateY(2px); }
+      button:disabled { opacity: .65; }
+      h1, h2, p { margin: 0; }
+
+      .card { background: var(--surface); border-radius: 2rem; padding: 22px; box-shadow: 0 6px 0 var(--border); }
+      .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 16px; font-size: 1.1rem; font-weight: 900; background: var(--surface-alt); }
+      .pill.sunny { background: var(--sunny); color: #6b4e00; }
+      .bar { height: 20px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
+      .bar > div { height: 100%; border-radius: 999px; background: var(--accent); transition: width .5s; }
+      .bar.thin { height: 16px; background: var(--surface); }
+
+      .btn {
+        display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+        border-radius: 999px; padding: 14px 26px; font-size: 1.45rem; font-weight: 900;
+        box-shadow: 0 6px 0 rgba(0,0,0,.18);
+      }
+      .btn:active { box-shadow: none; }
+      .btn.big { min-height: 5rem; font-size: 1.6rem; }
+      .btn.green { background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 0 #0d6e31; }
+      .btn.coral { background: var(--coral); color: #fff; box-shadow: 0 6px 0 #d14a38; }
+      .btn.red { background: #ef4444; color: #fff; box-shadow: 0 5px 0 #b91c1c; }
+      .btn.plain { background: var(--surface); color: var(--text); box-shadow: 0 4px 0 var(--border); font-size: 1.15rem; }
+      .btn.soft { background: var(--surface-alt); color: var(--dim); box-shadow: none; font-size: 1.15rem; }
+      .btn.sunny { background: var(--sunny); color: #6b4e00; box-shadow: 0 5px 0 #d9a50f; }
+      .btn.auto { width: auto; }
+      .back {
+        display: inline-flex; align-items: center; gap: 6px; min-height: 3.5rem;
+        background: var(--surface); border-radius: 999px; padding: 8px 22px;
+        font-size: 1.2rem; font-weight: 900; box-shadow: 0 4px 0 var(--border);
+      }
+      .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .count-pill { background: var(--surface); border-radius: 999px; padding: 8px 18px; font-size: 1.15rem; font-weight: 900; }
+      .dim { color: var(--dim); }
+      .center { text-align: center; }
+      .mt3 { margin-top: 12px; } .mt4 { margin-top: 16px; } .mt5 { margin-top: 20px; } .mt6 { margin-top: 24px; } .mt8 { margin-top: 32px; }
+
+      /* home */
+      .hero { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+      .panda-wrap {
+        width: 190px; height: 210px; border-radius: 2rem; flex-shrink: 0;
+        background: linear-gradient(180deg, #bfe8ff 0%, #d9f7d4 78%);
+        display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
+        box-shadow: 0 6px 0 var(--border);
+      }
+      .hero .card { width: 100%; }
+      .hero h1 { font-size: 2.5rem; font-weight: 900; line-height: 1.15; }
+      .hero .sub { margin-top: 8px; font-size: 1.25rem; font-weight: 700; color: var(--dim); }
+      .stat-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      @media (min-width: 700px) {
+        .hero { flex-direction: row; align-items: stretch; }
+        .panda-wrap { width: 220px; height: auto; min-height: 300px; }
+        .hero h1 { font-size: 3.1rem; }
+      }
+      .theme-grid { display: grid; gap: 16px; margin-top: 16px; }
+      @media (min-width: 700px) { .theme-grid { grid-template-columns: 1fr 1fr; } .theme-card:nth-child(even) { transform: translateY(12px); } }
+      .theme-card {
+        display: flex; align-items: center; gap: 16px; text-align: left; width: 100%;
+        background: var(--surface); border-radius: 2rem; padding: 20px; min-height: 9rem;
+        box-shadow: 0 6px 0 var(--border);
+      }
+      .theme-emoji { width: 96px; height: 96px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3.6rem; }
+      .theme-name { font-size: 1.9rem; font-weight: 900; display: block; }
+      .theme-meta { font-size: 1.05rem; font-weight: 700; color: var(--dim); display: block; }
+      .chev { margin-left: auto; font-size: 2.4rem; font-weight: 900; }
+      .stars { color: #d9a50f; letter-spacing: 2px; font-size: 1.3rem; }
+      .stars .off { color: var(--border); }
+
+      /* theme modes */
+      .mode-grid { display: grid; gap: 16px; margin-top: 24px; }
+      @media (min-width: 700px) { .mode-grid { grid-template-columns: 1fr 1fr; } .mode-card.hero-mode { grid-column: span 2; } }
+      .mode-card {
+        position: relative; display: flex; align-items: center; gap: 16px; text-align: left; width: 100%;
+        border-radius: 1.75rem; padding: 20px; min-height: 7.5rem; color: #fff;
+        box-shadow: 0 6px 0 rgba(0,0,0,.18);
+      }
+      .mode-card.hero-mode { min-height: 9rem; }
+      .mode-card.locked { background: var(--surface-alt); color: var(--dim); }
+      .mode-step { position: absolute; right: 16px; top: 16px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.28); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 900; }
+      .mode-card.locked .mode-step { background: var(--surface); }
+      .mode-emoji { font-size: 3.1rem; line-height: 1; }
+      .hero-mode .mode-emoji { font-size: 4.4rem; }
+      .mode-name { font-size: 1.55rem; font-weight: 900; display: block; }
+      .hero-mode .mode-name { font-size: 2.4rem; }
+      .mode-en { font-size: 1.1rem; font-weight: 800; opacity: .92; display: block; }
+      .mode-desc { font-size: 1rem; opacity: .92; display: block; }
+      .word-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+      @media (min-width: 700px) { .word-grid { grid-template-columns: repeat(4, 1fr); } }
+      .word-tile { background: var(--surface); border-radius: 1.5rem; padding: 14px 10px; text-align: center; box-shadow: 0 4px 0 var(--border); }
+      .word-tile .pic { font-size: 3.6rem; line-height: 1.2; display: block; }
+      .word-tile .wzh { font-size: 1.9rem; font-weight: 900; display: block; }
+      .word-tile .wmeta { font-size: 1rem; font-weight: 700; color: var(--dim); display: block; }
+      .learn-btn { min-height: 2.9rem; border-radius: 999px; background: var(--surface-alt); padding: 6px 18px; font-size: 1rem; font-weight: 900; }
+
+      /* play screens */
+      .play-card { max-width: 820px; margin: 16px auto 0; }
+      .split { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+      @media (min-width: 760px) {
+        .split { flex-direction: row; align-items: flex-start; gap: 32px; }
+        .split .pic-side { width: 40%; text-align: center; padding-top: 10px; }
+        .split .main-side { width: 60%; }
+      }
+      .big-pic { font-size: 8.5rem; line-height: 1.05; text-align: center; }
+      @media (min-width: 700px) { .big-pic { font-size: 10rem; } }
+      .activity-pill { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 8px 24px; font-size: 1.5rem; font-weight: 900; color: #fff; }
+      .model-box { background: var(--surface-alt); border-radius: 1.5rem; padding: 16px; text-align: center; margin-top: 16px; }
+      .model-label { font-size: .95rem; font-weight: 900; color: var(--dim); }
+      .model-sentence { font-size: 2.9rem; font-weight: 900; line-height: 1.25; margin-top: 4px; }
+      .model-pinyin { font-size: 1.25rem; font-weight: 700; color: var(--dim); margin-top: 4px; }
+      .question-zh { font-size: 2.5rem; font-weight: 900; }
+
+      /* speak check */
+      .speak-box { margin-top: 20px; border: 4px dashed var(--border); border-radius: 1.5rem; padding: 16px; text-align: center; }
+      .speak-prompt { font-size: 1.85rem; font-weight: 900; }
+      .mic-btn { margin-top: 12px; min-height: 5rem; font-size: 1.55rem; }
+      .mic-btn.listening { background: #ef4444; color: #fff; box-shadow: 0 6px 0 #b91c1c; animation: listen-pulse 1.1s ease-in-out infinite; }
+      .interim { min-height: 2.6rem; margin-top: 10px; font-size: 1.85rem; font-weight: 900; }
+      .verdict { margin-top: 16px; border-radius: 1.5rem; padding: 16px; border: 4px solid; position: relative; }
+      .verdict.good { border-color: var(--green-line); background: var(--green-bg); }
+      .verdict.bad { border-color: var(--red-line); background: var(--red-bg); }
+      .verdict .v-title { font-size: 1.85rem; font-weight: 900; }
+      .verdict.good .v-title { color: var(--green-text); }
+      .verdict.bad .v-title { color: var(--red-text); }
+      .verdict .v-line { margin-top: 10px; font-size: 1.5rem; font-weight: 800; }
+      .verdict .v-big { margin-top: 8px; font-size: 2rem; font-weight: 900; }
+      .verdict .v-note { margin-top: 8px; font-size: 1.1rem; font-weight: 800; color: var(--red-text); }
+      .mark-wrong { background: #ef4444; color: #fff; border-radius: 6px; padding: 0 4px; font-weight: 900; text-decoration: line-through; }
+      .mark-missing { background: var(--red-soft); color: var(--red-text); border-radius: 6px; padding: 0 4px; font-weight: 900; text-decoration: underline; text-decoration-color: #ef4444; text-decoration-thickness: 4px; }
+      .parent-judge { margin-top: 14px; }
+      .parent-judge .pj-title { font-size: 1.15rem; font-weight: 900; }
+      .pj-row { display: flex; gap: 12px; margin-top: 10px; }
+      .pj-row .btn { flex: 1; min-height: 4rem; font-size: 1.5rem; }
+      .btn.pj-right { background: #22c55e; color: #fff; box-shadow: 0 5px 0 #15803d; }
+      .btn.pj-wrong { background: #ef4444; color: #fff; box-shadow: 0 5px 0 #b91c1c; }
+      .mic-help { margin-top: 12px; border-radius: 1rem; background: rgba(255,255,255,.65); padding: 14px; text-align: left; }
+      @media (prefers-color-scheme: dark) { .mic-help { background: rgba(0,0,0,.3); } }
+      .mic-help h3 { margin: 0; font-size: 1.15rem; font-weight: 900; color: var(--red-text); }
+      .mic-help ol { margin: 8px 0 0; padding-left: 1.5rem; font-size: 1.02rem; font-weight: 700; color: var(--red-text); }
+      .mic-help li { margin-top: 6px; line-height: 1.45; }
+      .mic-help p { margin-top: 10px; font-size: 1.02rem; font-weight: 700; color: var(--red-text); line-height: 1.45; }
+
+      /* quiz + sentence */
+      .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+      .option {
+        background: var(--surface-alt); border: 4px solid transparent; border-radius: 1.5rem;
+        padding: 18px 10px; min-height: 8.5rem; text-align: center; font-weight: 900;
+      }
+      .option .opic { font-size: 4.6rem; line-height: 1.15; display: block; }
+      .option .oen { font-size: 1.15rem; color: var(--dim); display: block; }
+      .option .ochar { font-size: 3.4rem; line-height: 1.2; display: block; }
+      .option.right { border-color: var(--green-line); background: var(--green-bg); }
+      .option.wrong { border-color: var(--red-line); background: var(--red-bg); }
+      .tile-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; min-height: 4.2rem; }
+      .tile {
+        min-height: 4rem; border-radius: 1rem; padding: 10px 22px; font-size: 1.9rem; font-weight: 900;
+        background: var(--surface-alt); box-shadow: 0 4px 0 var(--border);
+      }
+      .tile.placed { background: var(--sunny); color: #6b4e00; box-shadow: 0 4px 0 #d9a50f; }
+      .tile.used { opacity: .25; }
+      .answer-slot { border: 4px dashed var(--border); border-radius: 1.5rem; padding: 10px; margin-top: 16px; }
+
+      /* learn */
+      .trace-wrap { margin-top: 18px; text-align: center; }
+      #trace { width: min(320px, 80vw); height: min(320px, 80vw); border-radius: 1.5rem; background: var(--surface-alt); touch-action: none; }
+
+      /* mic test + parent */
+      .diag { display: grid; gap: 10px; margin-top: 16px; text-align: left; }
+      @media (min-width: 700px) { .diag { grid-template-columns: 1fr 1fr; } }
+      .diag div { background: var(--surface-alt); border-radius: 1rem; padding: 12px 16px; font-size: 1.05rem; font-weight: 800; }
+      .diag .ok { color: var(--green-text); } .diag .no { color: var(--red-text); }
+      .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+      @media (min-width: 700px) { .stat-grid { grid-template-columns: repeat(3, 1fr); } }
+      .stat-box { background: var(--surface); border-radius: 1.5rem; padding: 16px; box-shadow: 0 4px 0 var(--border); }
+      .stat-box .v { font-size: 1.9rem; font-weight: 900; }
+      .stat-box .l { font-size: 1rem; font-weight: 800; color: var(--dim); margin-top: 2px; }
+      .parent-copy { font-size: 1.12rem; font-weight: 600; line-height: 1.6; }
+      .parent-copy li { margin-top: 10px; }
+      .word-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .chip { border-radius: 999px; padding: 6px 14px; font-size: 1rem; font-weight: 800; background: var(--surface-alt); }
+      .chip.mastered { background: var(--sunny); color: #6b4e00; }
+      .chip.unseen { opacity: .45; }
+
+      @keyframes pop-in { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+      @keyframes shake-x { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+      @keyframes listen-pulse { 0%,100% { box-shadow: 0 6px 0 rgba(0,0,0,.2), 0 0 0 0 rgba(239,68,68,.55); } 50% { box-shadow: 0 6px 0 rgba(0,0,0,.2), 0 0 0 18px rgba(239,68,68,0); } }
+      @keyframes star-burst { 0% { transform: translate(0,0) scale(.4) rotate(0deg); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(160deg); opacity: 0; } }
+      .anim-pop { animation: pop-in .35s ease both; }
+      .anim-shake { animation: shake-x .35s ease; }
+      .star-particle { position: absolute; left: 50%; top: 50%; pointer-events: none; font-size: 1.9rem; animation: star-burst .9s ease-out both; }
+      @media (prefers-reduced-motion: reduce) {
+        .anim-pop, .anim-shake, .star-particle, .mic-btn.listening { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script>
+      "use strict";
+      /* ================= curriculum (same themes & sentences as before) ================= */
+      var THEMES = [{"color":"#ff6b57","emoji":"🍎","en":"Yummy Food","id":"food","pinyin":"hǎochī de shíwù","words":[{"emoji":"🍎","en":"apple","id":"pingguo","pinyin":"píngguǒ","sentence":"我想吃苹果。","sentenceEn":"I want to eat an apple.","sentencePinyin":"Wǒ xiǎng chī píngguǒ.","tiles":["我","想","吃","苹果"],"zh":"苹果","answer":"我想吃苹果。","answerPinyin":"Wǒ xiǎng chī píngguǒ."},{"emoji":"🍌","en":"banana","id":"xiangjiao","pinyin":"xiāngjiāo","sentence":"我喜欢香蕉。","sentenceEn":"I like bananas.","sentencePinyin":"Wǒ xǐhuan xiāngjiāo.","tiles":["我","喜欢","香蕉"],"zh":"香蕉","answer":"我想吃香蕉。","answerPinyin":"Wǒ xiǎng chī xiāngjiāo."},{"emoji":"🍞","en":"bread","id":"mianbao","pinyin":"miànbāo","sentence":"我吃面包。","sentenceEn":"I eat bread.","sentencePinyin":"Wǒ chī miànbāo.","tiles":["我","吃","面包"],"zh":"面包","answer":"我想吃面包。","answerPinyin":"Wǒ xiǎng chī miànbāo."},{"emoji":"🥛","en":"milk","id":"niunai","pinyin":"niúnǎi","sentence":"我想喝牛奶。","sentenceEn":"I want to drink milk.","sentencePinyin":"Wǒ xiǎng hē niúnǎi.","tiles":["我","想","喝","牛奶"],"zh":"牛奶","answer":"我想喝牛奶。","answerPinyin":"Wǒ xiǎng hē niúnǎi."},{"emoji":"🍚","en":"rice","id":"mifan","pinyin":"mǐfàn","sentence":"我吃米饭。","sentenceEn":"I eat rice.","sentencePinyin":"Wǒ chī mǐfàn.","tiles":["我","吃","米饭"],"zh":"米饭","answer":"我想吃米饭。","answerPinyin":"Wǒ xiǎng chī mǐfàn."},{"emoji":"🥚","en":"egg","id":"jidan","pinyin":"jīdàn","sentence":"这是鸡蛋。","sentenceEn":"This is an egg.","sentencePinyin":"Zhè shì jīdàn.","tiles":["这","是","鸡蛋"],"zh":"鸡蛋","answer":"我想吃鸡蛋。","answerPinyin":"Wǒ xiǎng chī jīdàn."},{"emoji":"🍉","en":"watermelon","id":"xigua","pinyin":"xīguā","sentence":"西瓜很甜。","sentenceEn":"Watermelon is sweet.","sentencePinyin":"Xīguā hěn tián.","tiles":["西瓜","很","甜"],"zh":"西瓜","answer":"我想吃西瓜。","answerPinyin":"Wǒ xiǎng chī xīguā."},{"emoji":"🍇","en":"grapes","id":"putao","pinyin":"pútao","sentence":"我想吃葡萄。","sentenceEn":"I want to eat grapes.","sentencePinyin":"Wǒ xiǎng chī pútao.","tiles":["我","想","吃","葡萄"],"zh":"葡萄","answer":"我想吃葡萄。","answerPinyin":"Wǒ xiǎng chī pútao."}],"zh":"好吃的食物","question":"你想吃什么？","questionPinyin":"Nǐ xiǎng chī shénme?","questionEn":"What do you want to eat?"},{"color":"#16a34a","emoji":"🐼","en":"Cute Animals","id":"animals","pinyin":"kě'ài de dòngwù","words":[{"emoji":"🐶","en":"dog","id":"gou","pinyin":"gǒu","sentence":"我喜欢狗。","sentenceEn":"I like dogs.","sentencePinyin":"Wǒ xǐhuan gǒu.","tiles":["我","喜欢","狗"],"zh":"狗","answer":"我喜欢狗。","answerPinyin":"Wǒ xǐhuan gǒu."},{"emoji":"🐱","en":"cat","id":"mao","pinyin":"māo","sentence":"猫很可爱。","sentenceEn":"Cats are cute.","sentencePinyin":"Māo hěn kě'ài.","tiles":["猫","很","可爱"],"zh":"猫","answer":"我喜欢猫。","answerPinyin":"Wǒ xǐhuan māo."},{"emoji":"🐦","en":"bird","id":"niao","pinyin":"niǎo","sentence":"鸟会飞。","sentenceEn":"Birds can fly.","sentencePinyin":"Niǎo huì fēi.","tiles":["鸟","会","飞"],"zh":"鸟","answer":"我喜欢鸟。","answerPinyin":"Wǒ xǐhuan niǎo."},{"emoji":"🐟","en":"fish","id":"yu","pinyin":"yú","sentence":"鱼在水里。","sentenceEn":"The fish is in the water.","sentencePinyin":"Yú zài shuǐ lǐ.","tiles":["鱼","在","水里"],"zh":"鱼","answer":"我喜欢鱼。","answerPinyin":"Wǒ xǐhuan yú."},{"emoji":"🐰","en":"rabbit","id":"tuzi","pinyin":"tùzi","sentence":"兔子跳得高。","sentenceEn":"Rabbits jump high.","sentencePinyin":"Tùzi tiào de gāo.","tiles":["兔子","跳","得","高"],"zh":"兔子","answer":"我喜欢兔子。","answerPinyin":"Wǒ xǐhuan tùzi."},{"emoji":"🐼","en":"panda","id":"xiongmao","pinyin":"xióngmāo","sentence":"熊猫吃竹子。","sentenceEn":"Pandas eat bamboo.","sentencePinyin":"Xióngmāo chī zhúzi.","tiles":["熊猫","吃","竹子"],"zh":"熊猫","answer":"我喜欢熊猫。","answerPinyin":"Wǒ xǐhuan xióngmāo."},{"emoji":"🐯","en":"tiger","id":"laohu","pinyin":"lǎohǔ","sentence":"老虎很厉害。","sentenceEn":"Tigers are awesome.","sentencePinyin":"Lǎohǔ hěn lìhai.","tiles":["老虎","很","厉害"],"zh":"老虎","answer":"我喜欢老虎。","answerPinyin":"Wǒ xǐhuan lǎohǔ."},{"emoji":"🐵","en":"monkey","id":"houzi","pinyin":"hóuzi","sentence":"猴子喜欢香蕉。","sentenceEn":"Monkeys like bananas.","sentencePinyin":"Hóuzi xǐhuan xiāngjiāo.","tiles":["猴子","喜欢","香蕉"],"zh":"猴子","answer":"我喜欢猴子。","answerPinyin":"Wǒ xǐhuan hóuzi."}],"zh":"可爱的动物","question":"你喜欢什么动物？","questionPinyin":"Nǐ xǐhuan shénme dòngwù?","questionEn":"What animal do you like?"},{"color":"#0284c7","emoji":"🌳","en":"Nature","id":"nature","pinyin":"dà zìrán","words":[{"emoji":"☀️","en":"sun","id":"taiyang","pinyin":"tàiyáng","sentence":"太阳出来了。","sentenceEn":"The sun is out.","sentencePinyin":"Tàiyáng chūlái le.","tiles":["太阳","出来","了"],"zh":"太阳","answer":"这是太阳。","answerPinyin":"Zhè shì tàiyáng."},{"emoji":"🌙","en":"moon","id":"yueliang","pinyin":"yuèliang","sentence":"月亮很亮。","sentenceEn":"The moon is bright.","sentencePinyin":"Yuèliang hěn liàng.","tiles":["月亮","很","亮"],"zh":"月亮","answer":"这是月亮。","answerPinyin":"Zhè shì yuèliang."},{"emoji":"⭐","en":"star","id":"xingxing","pinyin":"xīngxing","sentence":"星星很多。","sentenceEn":"There are many stars.","sentencePinyin":"Xīngxing hěn duō.","tiles":["星星","很","多"],"zh":"星星","answer":"这是星星。","answerPinyin":"Zhè shì xīngxing."},{"emoji":"🌧️","en":"rain","id":"rain","pinyin":"yǔ","sentence":"下雨了。","sentenceEn":"It's raining.","sentencePinyin":"Xià yǔ le.","tiles":["下","雨","了"],"zh":"雨","answer":"这是雨。","answerPinyin":"Zhè shì yǔ."},{"emoji":"❄️","en":"snow","id":"xue","pinyin":"xuě","sentence":"下雪了。","sentenceEn":"It's snowing.","sentencePinyin":"Xià xuě le.","tiles":["下","雪","了"],"zh":"雪","answer":"这是雪。","answerPinyin":"Zhè shì xuě."},{"emoji":"🌸","en":"flower","id":"hua","pinyin":"huā","sentence":"花很漂亮。","sentenceEn":"Flowers are pretty.","sentencePinyin":"Huā hěn piàoliang.","tiles":["花","很","漂亮"],"zh":"花","answer":"这是花。","answerPinyin":"Zhè shì huā."},{"emoji":"🌳","en":"tree","id":"shu","pinyin":"shù","sentence":"这是一棵树。","sentenceEn":"This is a tree.","sentencePinyin":"Zhè shì yì kē shù.","tiles":["这","是","一棵","树"],"zh":"树","answer":"这是一棵树。","answerPinyin":"Zhè shì yì kē shù."},{"emoji":"⛰️","en":"mountain","id":"shan","pinyin":"shān","sentence":"山很高。","sentenceEn":"The mountain is tall.","sentencePinyin":"Shān hěn gāo.","tiles":["山","很","高"],"zh":"山","answer":"这是一座山。","answerPinyin":"Zhè shì yí zuò shān."}],"zh":"大自然","question":"这是什么？","questionPinyin":"Zhè shì shénme?","questionEn":"What is this?"},{"color":"#9333ea","emoji":"🏃","en":"I Can Do It","id":"actions","pinyin":"wǒ huì zuò","words":[{"emoji":"🏃","en":"run","id":"pao","pinyin":"pǎo","sentence":"我跑得快。","sentenceEn":"I run fast.","sentencePinyin":"Wǒ pǎo de kuài.","tiles":["我","跑","得","快"],"zh":"跑","answer":"我会跑步。","answerPinyin":"Wǒ huì pǎobù."},{"emoji":"🤸","en":"jump","id":"tiao","pinyin":"tiào","sentence":"我跳得高。","sentenceEn":"I jump high.","sentencePinyin":"Wǒ tiào de gāo.","tiles":["我","跳","得","高"],"zh":"跳","answer":"我会跳高。","answerPinyin":"Wǒ huì tiàogāo."},{"emoji":"👀","en":"look","id":"kan","pinyin":"kàn","sentence":"我看星星。","sentenceEn":"I look at the stars.","sentencePinyin":"Wǒ kàn xīngxing.","tiles":["我","看","星星"],"zh":"看","answer":"我会看星星。","answerPinyin":"Wǒ huì kàn xīngxing."},{"emoji":"👂","en":"listen","id":"ting","pinyin":"tīng","sentence":"我听你说。","sentenceEn":"I listen to you.","sentencePinyin":"Wǒ tīng nǐ shuō.","tiles":["我","听","你","说"],"zh":"听","answer":"我会听中文。","answerPinyin":"Wǒ huì tīng Zhōngwén."},{"emoji":"🗣️","en":"speak","id":"shuo","pinyin":"shuō","sentence":"我说中文。","sentenceEn":"I speak Chinese.","sentencePinyin":"Wǒ shuō Zhōngwén.","tiles":["我","说","中文"],"zh":"说","answer":"我会说中文。","answerPinyin":"Wǒ huì shuō Zhōngwén."},{"emoji":"😄","en":"laugh","id":"xiao","pinyin":"xiào","sentence":"我笑了。","sentenceEn":"I laughed.","sentencePinyin":"Wǒ xiào le.","tiles":["我","笑","了"],"zh":"笑","answer":"我会笑。","answerPinyin":"Wǒ huì xiào."},{"emoji":"😴","en":"sleep","id":"shuijiao","pinyin":"shuìjiào","sentence":"我想睡觉。","sentenceEn":"I want to sleep.","sentencePinyin":"Wǒ xiǎng shuìjiào.","tiles":["我","想","睡觉"],"zh":"睡觉","answer":"我会自己睡觉。","answerPinyin":"Wǒ huì zìjǐ shuìjiào."},{"emoji":"🏊","en":"swim","id":"youyong","pinyin":"yóuyǒng","sentence":"我喜欢游泳。","sentenceEn":"I like swimming.","sentencePinyin":"Wǒ xǐhuan yóuyǒng.","tiles":["我","喜欢","游泳"],"zh":"游泳","answer":"我会游泳。","answerPinyin":"Wǒ huì yóuyǒng."}],"zh":"我会做","question":"你会做什么？","questionPinyin":"Nǐ huì zuò shénme?","questionEn":"What can you do?"}];
+      var ALL_WORDS = [];
+      var WORD_THEME = {};
+      THEMES.forEach(function (t) {
+        t.words.forEach(function (w) { ALL_WORDS.push(w); WORD_THEME[w.id] = t; });
+      });
+      function themeById(id) { return THEMES.filter(function (t) { return t.id === id; })[0]; }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function todayKey() {
+        var d = new Date();
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+      }
+
+      /* ================= progress (saved on this iPad, in this browser) ================= */
+      var STORE_KEY = "zh-game-standalone-v1";
+      var store = { words: {}, lastPlayedDay: null, showPinyin: true };
+      try {
+        var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+        if (saved && typeof saved === "object") store = saved;
+      } catch (e) { /* private mode etc.: play without saving */ }
+      if (!store.words) store.words = {};
+      if (typeof store.showPinyin !== "boolean") store.showPinyin = true;
+      function save() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+      }
+      function prog(id) {
+        return store.words[id] || { seen: 0, listenCorrect: 0, listenTotal: 0, charCorrect: 0, charTotal: 0, spoken: 0, sentenceDone: 0 };
+      }
+      function record(id, kind, correct) {
+        var p = prog(id);
+        if (kind === "seen") p.seen += 1;
+        else if (kind === "listen") { p.listenTotal += 1; if (correct) p.listenCorrect += 1; }
+        else if (kind === "char") { p.charTotal += 1; if (correct) p.charCorrect += 1; }
+        else if (kind === "spoken") { p.spoken += 1; store.lastPlayedDay = todayKey(); }
+        else if (kind === "sentence") p.sentenceDone += 1;
+        store.words[id] = p;
+        save();
+      }
+      function wordStars(id) {
+        var p = prog(id);
+        return (p.listenCorrect > 0 ? 1 : 0) + (p.charCorrect > 0 ? 1 : 0) +
+          ((p.spoken > 0 || p.sentenceDone > 0) ? 1 : 0);
+      }
+      function totalXp() {
+        return ALL_WORDS.reduce(function (sum, w) {
+          var p = prog(w.id);
+          return sum + Math.min(p.seen, 3) * 2 + p.listenCorrect * 5 + p.charCorrect * 5 +
+            p.spoken * 5 + p.sentenceDone * 5;
+        }, 0);
+      }
+      function starsHtml(count, size) {
+        var out = "";
+        for (var i = 0; i < 3; i++) out += i < count ? "★" : '<span class="off">☆</span>';
+        return '<span class="stars" style="font-size:' + (size || "1.3rem") + '" aria-label="' + count + ' stars">' + out + "</span>";
+      }
+
+      /* ================= sound: device Chinese voice + chimes ================= */
+      var zhVoice = null;
+      function pickVoice() {
+        if (!("speechSynthesis" in window)) return;
+        var voices = speechSynthesis.getVoices() || [];
+        zhVoice = voices.filter(function (v) { return /^zh[-_]CN/i.test(v.lang); })[0] ||
+          voices.filter(function (v) { return /^zh/i.test(v.lang); })[0] || null;
+      }
+      if ("speechSynthesis" in window) {
+        pickVoice();
+        speechSynthesis.onvoiceschanged = pickVoice;
+      }
+      function speak(text, rate) {
+        if (!("speechSynthesis" in window) || !text) return;
+        try {
+          speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "zh-CN";
+          if (zhVoice) u.voice = zhVoice;
+          u.rate = rate || 0.85;
+          u.pitch = 1.05;
+          speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      function speakWord(w) { speak(w.zh + "。" + w.sentence); }
+      var audioCtx = null;
+      function chime(good) {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          var ctx = audioCtx;
+          if (ctx.state === "suspended") ctx.resume();
+          var notes = good ? [659, 880, 1175] : [220, 185];
+          notes.forEach(function (freq, i) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = good ? "sine" : "triangle";
+            osc.frequency.value = freq;
+            var t = ctx.currentTime + i * 0.13;
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t); osc.stop(t + 0.36);
+          });
+        } catch (e) {}
+      }
+
+
+      /* ================= microphone + speech judging =================
+         The child taps the mic and says the full sentence. We FIRST call
+         getUserMedia — that is the call iPad Safari answers with a
+         permission prompt — release the stream, then start speech
+         recognition (zh-CN) and judge: right → green praise; wrong /
+         single-word-only / not heard → big RED prompt marking the wrong
+         characters, replay of the correct sentence, retry. If the mic is
+         blocked, the parent-judge path keeps practice working. */
+      function srCtor() {
+        return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      }
+      function micContext() {
+        if (/MicroMessenger/i.test(navigator.userAgent)) return "wechat";
+        try { if (window.self !== window.top) return "embedded"; } catch (e) { return "embedded"; }
+        return "browser";
+      }
+      function micHelpHtml() {
+        var ctx = micContext();
+        var steps = [];
+        if (ctx === "wechat") {
+          steps.push("现在是在微信里打开的，微信里用不了麦克风。点右上角「···」→「在 Safari 中打开」，再点麦克风。");
+        } else if (ctx === "embedded") {
+          steps.push("现在游戏是嵌在别的页面里打开的，iPad 不给内嵌页面麦克风权限，所以点麦克风不会弹窗——这不是设置错了。把这个游戏的链接复制下来，粘贴到 Safari 的地址栏里直接打开，再点麦克风，就会弹窗了。");
+        }
+        steps.push("在 Safari 里点麦克风会弹窗，点「允许」。");
+        steps.push("在 Safari 里点了也没弹窗，多半是之前点过「不允许」，Safari 记住了就不再问。改这里：在 Safari 地址栏左边点「aA」→「网站设置」→「麦克风」选「允许」，然后回到游戏再点麦克风。");
+        steps.push("再检查两处：iPad「设置 → Safari → 麦克风」选「允许」；「设置 → 通用 → 键盘 → 启用听写」要打开（语音识别靠听写，关着就没反应）。");
+        steps.push("如果开了屏幕使用时间：检查「设置 → 屏幕使用时间 → 内容和隐私访问限制 → 麦克风」不要选「不允许」。");
+        steps.push("语音判读还要联网，请连上 Wi-Fi。");
+        return '<div class="mic-help zh"><h3>请家长帮忙打开麦克风：</h3><ol>' +
+          steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") +
+          "</ol><p>麦克风暂时开不了也没关系：让孩子大声说完整的句子，家长在下面点「说对了」或「说错了」，一样有绿色和红色提示。</p></div>";
+      }
+
+      /* Keep only Chinese characters; fold homophones ASR commonly swaps. */
+      function normalizeZh(s) {
+        var fold = { "得": "的", "地": "的", "她": "他", "它": "他", "嘛": "吗",
+          "這": "这", "麼": "么", "歡": "欢", "樹": "树", "飛": "飞", "魚": "鱼",
+          "裏": "里", "麵": "面", "飯": "饭", "雞": "鸡", "蘋": "苹" };
+        return String(s).replace(/[^一-鿿]/g, "").split("").map(function (c) {
+          return fold[c] || c;
+        }).join("");
+      }
+      function align(heard, target) {
+        var h = heard.split(""), t = target.split("");
+        var dp = [];
+        for (var i = 0; i <= h.length; i++) dp.push(new Array(t.length + 1).fill(0));
+        for (var a = h.length - 1; a >= 0; a--) {
+          for (var b = t.length - 1; b >= 0; b--) {
+            dp[a][b] = h[a] === t[b] ? dp[a + 1][b + 1] + 1 : Math.max(dp[a + 1][b], dp[a][b + 1]);
+          }
+        }
+        var targetHit = new Array(t.length).fill(false);
+        var heardHit = new Array(h.length).fill(false);
+        var x = 0, y = 0;
+        while (x < h.length && y < t.length) {
+          if (h[x] === t[y]) { heardHit[x] = true; targetHit[y] = true; x++; y++; }
+          else if (dp[x + 1][y] >= dp[x][y + 1]) x++;
+          else y++;
+        }
+        return { targetHit: targetHit, heardHit: heardHit, matched: dp[0][0] };
+      }
+      function judgeSpeech(transcripts, targets, keyWord) {
+        var key = normalizeZh(keyWord);
+        var best = null;
+        transcripts.forEach(function (raw) {
+          var heard = normalizeZh(raw);
+          if (!heard) return;
+          targets.forEach(function (rawTarget) {
+            var target = normalizeZh(rawTarget);
+            var alignment = align(heard, target);
+            var ratio = target.length ? alignment.matched / target.length : 0;
+            if (!best || ratio > best.ratio) {
+              best = { heard: heard, target: target, alignment: alignment, ratio: ratio };
+            }
+          });
+        });
+        if (!best) return { kind: "nohear" };
+        if (best.heard.length <= key.length && best.heard.indexOf(key) !== -1) {
+          return { kind: "wordOnly", heard: best.heard, target: best.target };
+        }
+        var hasKey = key.length > 0 && best.heard.indexOf(key) !== -1;
+        if (best.ratio >= 0.6 && (hasKey || best.ratio >= 0.9)) {
+          return { kind: "good", heard: best.heard };
+        }
+        return { kind: "wrong", heard: best.heard, target: best.target, alignment: best.alignment };
+      }
+
+      /* One speak-check box per screen. cfg: {promptZh, target, altTarget,
+         keyWord, replayText, onSaid} — onSaid fires once when judged right
+         (by mic or by parent). */
+      var check = null;
+      function mountSpeakCheck(el, cfg) {
+        check = {
+          el: el, cfg: cfg, said: false, fails: 0, parentMode: false,
+          recordMode: !srCtor(), starting: false, listening: false,
+          interim: "", verdict: null, recog: null,
+          recording: false, recorder: null, recUrl: null
+        };
+        renderCheck();
+      }
+      function checkSaid() {
+        if (!check || check.said) return;
+        check.said = true;
+        check.cfg.onSaid();
+      }
+      function finishVerdict(v) {
+        check.verdict = v;
+        if (v.kind === "good" || v.kind === "parentGood") {
+          chime(true);
+          speak("太棒了！你说对了！");
+          checkSaid();
+        } else if (v.kind === "wrong" || v.kind === "parentWrong") {
+          chime(false); check.fails += 1;
+          speak("说得不对哦，再试一次。");
+        } else if (v.kind === "wordOnly") {
+          chime(false); check.fails += 1;
+          speak("只说了一个词，要说完整的句子哦。");
+        } else if (v.kind === "nohear") {
+          chime(false); check.fails += 1;
+          speak("我没听清，再大声说一次。");
+        }
+        renderCheck();
+      }
+      function parentJudgeHtml() {
+        return '<div class="parent-judge"><p class="pj-title zh">家长听他说完整的句子，然后点：</p>' +
+          '<div class="pj-row">' +
+          '<button type="button" class="btn pj-right" onclick="App.parentRight()" aria-label="家长判说对了">✅ <span class="zh">说对了</span></button>' +
+          '<button type="button" class="btn pj-wrong" onclick="App.parentWrong()" aria-label="家长判说错了">❌ <span class="zh">说错了</span></button>' +
+          "</div></div>";
+      }
+      function starBurstHtml() {
+        var parts = [
+          { dx: "-110px", dy: "10px", e: "✨" }, { dx: "110px", dy: "10px", e: "✨" },
+          { dx: "-50px", dy: "-110px", e: "🎉" }, { dx: "50px", dy: "-110px", e: "⭐" },
+          { dx: "0px", dy: "-130px", e: "✨" }
+        ];
+        return parts.map(function (p) {
+          return '<span class="star-particle" aria-hidden="true" style="--dx:' + p.dx + ";--dy:" + p.dy + '">' + p.e + "</span>";
+        }).join("");
+      }
+      function verdictHtml(v) {
+        if (!v) {
+          return check.said
+            ? '<div class="verdict good anim-pop"><div class="v-title zh">✅ 太棒了！你说对了！</div>' + starBurstHtml() + "</div>"
+            : "";
+        }
+        if (v.kind === "good" || v.kind === "parentGood") {
+          return '<div class="verdict good anim-pop"><div class="v-title zh">✅ 太棒了！你说对了！</div>' +
+            (v.kind === "good" ? '<div class="v-line zh" style="color:var(--green-text)">你说的：「' + esc(v.heard) + '」</div>' : "") +
+            starBurstHtml() + "</div>";
+        }
+        if (v.kind === "wrong") {
+          var heardMarks = v.heard.split("").map(function (c, i) {
+            return v.alignment.heardHit[i] ? esc(c) : '<span class="mark-wrong">' + esc(c) + "</span>";
+          }).join("");
+          var targetMarks = v.target.split("").map(function (c, i) {
+            return v.alignment.targetHit[i] ? esc(c) : '<span class="mark-missing">' + esc(c) + "</span>";
+          }).join("");
+          return '<div class="verdict bad anim-shake"><div class="v-title zh">❌ 说得不对哦，再试一次！</div>' +
+            '<div class="v-line zh" style="color:var(--red-text)">你说的：' + heardMarks + "</div>" +
+            '<div class="v-big zh">正确的：' + targetMarks + "。</div>" +
+            '<p class="v-note zh">红色的字没说对，听一遍，跟着说。</p>' +
+            '<button type="button" class="btn red mt3" onclick="App.replayTarget()">🔊 <span class="zh">再听一遍正确的</span></button></div>';
+        }
+        if (v.kind === "wordOnly") {
+          return '<div class="verdict bad anim-shake"><div class="v-title zh">❌ 只说了一个词，要说完整的句子哦！</div>' +
+            '<div class="v-big zh">说：「' + esc(v.target) + '。」</div>' +
+            '<button type="button" class="btn red mt3" onclick="App.replayTarget()">🔊 <span class="zh">听完整的句子</span></button></div>';
+        }
+        if (v.kind === "nohear") {
+          return '<div class="verdict bad anim-shake"><div class="v-title zh">❌ 我没听清，再大声说一次！</div>' +
+            '<p class="v-note zh">靠近 iPad，大声一点说完整的句子。</p></div>';
+        }
+        if (v.kind === "parentWrong") {
+          return '<div class="verdict bad anim-shake"><div class="v-title zh">❌ 说得不对哦，再试一次！</div>' +
+            '<div class="v-big zh">正确的：「' + esc(v.target) + '。」</div>' +
+            '<p class="v-note zh">听一遍，跟着大声说完整的句子。</p>' +
+            '<button type="button" class="btn red mt3" onclick="App.replayTarget()">🔊 <span class="zh">再听一遍正确的</span></button>' +
+            (check.said ? "" : parentJudgeHtml()) + "</div>";
+        }
+        if (v.kind === "blocked") {
+          return '<div class="verdict bad" style="text-align:left"><div class="v-title zh">🎤 麦克风没打开</div>' +
+            '<p class="v-note zh" style="font-size:1.15rem">' + esc(v.reason) + "</p>" +
+            micHelpHtml() +
+            '<button type="button" class="btn plain mt3" onclick="App.toRecordMode()">🎙️ <span class="zh">识别用不了？试试录音模式（录下来回听）</span></button>' +
+            (check.said ? "" : parentJudgeHtml()) + "</div>";
+        }
+        return "";
+      }
+      function renderCheck() {
+        if (!check || !check.el) return;
+        var cfg = check.cfg;
+        var html = '<div class="speak-box"><div class="speak-prompt zh">' + esc(cfg.promptZh) + "</div>" +
+          '<p class="dim" style="font-weight:700;margin-top:4px">Tap the mic and say the whole sentence in Chinese!</p>';
+        if (check.recordMode) {
+          html += '<button type="button" class="btn mic-btn ' + (check.recording ? "listening" : "green") +
+            '" onclick="App.toggleRecord()" aria-pressed="' + check.recording + '">' +
+            (check.recording ? "🔴 <span class=\"zh\">正在录…说完点我停</span>" : "🎙️ <span class=\"zh\">点我录音，说完整的句子</span>") + "</button>";
+          if (check.recUrl) {
+            html += '<div class="mt3"><audio controls src="' + check.recUrl + '" style="width:100%;max-width:420px"></audio>' +
+              '<p class="zh dim" style="font-weight:800;margin-top:6px">听听你说的，和正确的比一比：</p>' +
+              '<button type="button" class="btn coral mt3" onclick="App.replayTarget()">🔊 <span class="zh">听正确的</span></button></div>';
+          }
+          if (!check.said) html += parentJudgeHtml();
+        } else {
+          var label = check.starting ? "正在打开麦克风…弹窗请点「允许」"
+            : check.listening ? "我在听…大声说吧！"
+            : (check.verdict && check.verdict.kind !== "good" && check.verdict.kind !== "parentGood") ? "再说一次"
+            : "点我，说中文";
+          html += '<button type="button" class="btn mic-btn ' + ((check.listening || check.starting) ? "listening" : "green") +
+            '" onclick="App.micTap()" ' + (check.starting ? "disabled" : "") +
+            ' aria-pressed="' + check.listening + '">' +
+            '<span aria-hidden="true" style="font-size:1.9rem">' + ((check.listening || check.starting) ? "🔴" : "🎤") + "</span>" +
+            '<span class="zh">' + label + "</span></button>";
+          if (check.listening) {
+            html += '<div class="interim zh" aria-live="polite">' + (check.interim ? "「" + esc(check.interim) + "」" : "…") + "</div>";
+          }
+          if (!check.said && (!check.verdict || (check.verdict.kind !== "blocked" && check.verdict.kind !== "parentWrong"))) {
+            html += '<button type="button" class="btn soft mt3" onclick="App.toggleParentMode()" aria-expanded="' + check.parentMode + '">🎤 <span class="zh">麦克风用不了？家长来判</span></button>';
+            if (check.parentMode) {
+              html += '<div style="border:4px dashed var(--border);border-radius:1.5rem;padding:16px;margin-top:10px">' +
+                '<p class="zh" style="font-size:1.12rem;font-weight:800">先让孩子大声说完整的句子，家长听完点下面。说错了会出红色提示。</p>' +
+                parentJudgeHtml() + micHelpHtml() + "</div>";
+            }
+          }
+        }
+        html += '<div aria-live="polite">' + verdictHtml(check.verdict) + "</div>";
+        if (!check.said && check.fails >= 2 && (!check.verdict || check.verdict.kind !== "blocked")) {
+          html += '<button type="button" class="btn soft mt3" onclick="App.parentConfirm()">🙋 <span class="zh">家长确认：他读好了</span></button>';
+        }
+        html += "</div>";
+        check.el.innerHTML = html;
+      }
+
+      /* Ask for the microphone FIRST with getUserMedia: that is the call
+         iPad Safari answers with a permission prompt. Starting speech
+         recognition alone often shows no prompt and fails silently.
+         The stream is released immediately; recognition then uses the
+         granted mic. Returns true when the mic was granted. */
+      function requestMic(onGranted, onBlocked) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          onBlocked("no-media");
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          onGranted();
+        }).catch(function (e) {
+          onBlocked(e && e.name ? e.name : "error");
+        });
+      }
+      function blockedReason(name) {
+        if (name === "NotFoundError" || name === "OverconstrainedError") {
+          return "没找到麦克风，请家长检查一下 iPad 的麦克风。";
+        }
+        return "麦克风权限没打开，所以录不了声音。没弹窗的话，按下面的步骤改，改完再点一次麦克风。";
+      }
+
+      function startListening() {
+        var Ctor = srCtor();
+        if (!Ctor || check.starting) return;
+        if (check.listening) { if (check.recog) check.recog.stop(); return; }
+        check.verdict = null;
+        check.interim = "";
+        check.starting = true;
+        renderCheck();
+        requestMic(function () {
+          check.starting = false;
+          runRecognition(Ctor);
+        }, function (name) {
+          check.starting = false;
+          check.parentMode = true;
+          check.verdict = { kind: "blocked", reason: blockedReason(name) };
+          renderCheck();
+        });
+      }
+      function runRecognition(Ctor) {
+        var recog = new Ctor();
+        recog.lang = "zh-CN";
+        recog.interimResults = true;
+        recog.continuous = false;
+        recog.maxAlternatives = 3;
+        var finals = [], interimText = "", error = null;
+        var started = false, finished = false, watchdog = null, stopTimer = null;
+        function finalize() {
+          if (finished) return;
+          finished = true;
+          if (watchdog) clearTimeout(watchdog);
+          if (stopTimer) clearTimeout(stopTimer);
+          check.listening = false;
+          check.interim = "";
+          if (error === "not-allowed" || error === "service-not-allowed") {
+            check.parentMode = true;
+            check.verdict = { kind: "blocked", reason: "麦克风打开了，但语音识别没启动。多半是 iPad 的「听写」关着：设置 → 通用 → 键盘 → 启用听写，打开后再点麦克风。" };
+            renderCheck();
+            return;
+          }
+          if (error === "audio-capture") {
+            check.verdict = { kind: "blocked", reason: "没找到麦克风，请家长检查一下 iPad 的麦克风。" };
+            renderCheck();
+            return;
+          }
+          if (error === "network") {
+            check.verdict = { kind: "blocked", reason: "网络不好，语音识别需要联网。连上 Wi-Fi 再试一次。" };
+            renderCheck();
+            return;
+          }
+          var transcripts = finals.slice();
+          if (!transcripts.length && interimText.trim()) transcripts.push(interimText);
+          var targets = [check.cfg.target];
+          if (check.cfg.altTarget && check.cfg.altTarget !== check.cfg.target) targets.push(check.cfg.altTarget);
+          finishVerdict(judgeSpeech(transcripts, targets, check.cfg.keyWord));
+        }
+        recog.onstart = function () { started = true; };
+        recog.onresult = function (e) {
+          started = true;
+          var interim = "";
+          for (var i = e.resultIndex; i < e.results.length; i++) {
+            var result = e.results[i];
+            if (!result) continue;
+            if (result.isFinal) {
+              for (var a = 0; a < result.length; a++) {
+                if (result[a] && result[a].transcript) finals.push(result[a].transcript);
+              }
+            } else if (result[0]) {
+              interim += result[0].transcript || "";
+            }
+          }
+          interimText = interim;
+          check.interim = interim;
+          renderCheck();
+        };
+        recog.onerror = function (e) {
+          error = e.error;
+          /* Safari sometimes fires onerror without onend; don't hang. */
+          setTimeout(finalize, 800);
+        };
+        recog.onend = finalize;
+        check.recog = recog;
+        try {
+          recog.start();
+          check.listening = true;
+          renderCheck();
+          watchdog = setTimeout(function () {
+            if (!started && !finished) {
+              finished = true;
+              try { recog.abort(); } catch (e) {}
+              check.listening = false;
+              check.parentMode = true;
+              check.verdict = { kind: "blocked", reason: "麦克风没反应，语音识别没启动。请检查 iPad「设置 → 通用 → 键盘 → 启用听写」是打开的，连上 Wi-Fi，再点一次麦克风。" };
+              renderCheck();
+            }
+          }, 5000);
+          stopTimer = setTimeout(function () { try { recog.stop(); } catch (e) {} }, 12000);
+        } catch (e) {
+          check.parentMode = true;
+          check.verdict = { kind: "blocked", reason: "麦克风打不开，录不了声音。按下面的步骤检查，再点一次。" };
+          renderCheck();
+        }
+      }
+      function toggleRecord() {
+        if (check.recording) {
+          if (check.recorder) check.recorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+          check.parentMode = true;
+          check.verdict = { kind: "blocked", reason: "这个浏览器录不了音。用「家长来判」一样可以练。" };
+          check.recordMode = false;
+          renderCheck();
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          var chunks = [];
+          var recorder = new MediaRecorder(stream);
+          check.recorder = recorder;
+          recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+          recorder.onstop = function () {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            check.recording = false;
+            if (check.recUrl) URL.revokeObjectURL(check.recUrl);
+            check.recUrl = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || "audio/mp4" }));
+            renderCheck();
+          };
+          recorder.start();
+          check.recording = true;
+          check.verdict = null;
+          renderCheck();
+        }).catch(function (e) {
+          check.verdict = { kind: "blocked", reason: blockedReason(e && e.name) };
+          renderCheck();
+        });
+      }
+
+      /* ================= screens ================= */
+      var app = document.getElementById("app");
+      var screen = { name: "home" };
+      var session = null; /* per-screen state for speak / quiz / sentence */
+
+      function stopCheck() {
+        if (check && check.recog) { try { check.recog.abort(); } catch (e) {} }
+        if (check && check.recorder && check.recording) { try { check.recorder.stop(); } catch (e) {} }
+        check = null;
+        if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+      }
+      function go(next) {
+        stopCheck();
+        screen = next;
+        session = null;
+        render();
+        window.scrollTo(0, 0);
+      }
+      function render() {
+        if (screen.name === "home") renderHome();
+        else if (screen.name === "theme") renderTheme(themeById(screen.themeId));
+        else if (screen.name === "learn") renderLearn(themeById(screen.themeId), screen.index);
+        else if (screen.name === "speak") renderSpeak();
+        else if (screen.name === "quiz") renderQuiz();
+        else if (screen.name === "sentence") renderSentence();
+        else if (screen.name === "mictest") renderMicTest();
+        else if (screen.name === "parent") renderParent();
+      }
+      function backBtn(label, target) {
+        return '<button type="button" class="back" onclick="App.goHome(\'' + (target || "") + '\')">← <span class="zh">' + label + "</span></button>";
+      }
+      function pandaSvg() {
+        return '<svg width="170" height="190" viewBox="0 0 170 190" role="img" aria-label="熊猫老师 Panda teacher">' +
+          '<ellipse cx="85" cy="168" rx="52" ry="20" fill="#7cc46a"/>' +
+          '<circle cx="38" cy="42" r="22" fill="#263238"/><circle cx="132" cy="42" r="22" fill="#263238"/>' +
+          '<circle cx="38" cy="42" r="10" fill="#546e7a"/><circle cx="132" cy="42" r="10" fill="#546e7a"/>' +
+          '<ellipse cx="85" cy="86" rx="58" ry="54" fill="#ffffff"/>' +
+          '<ellipse cx="60" cy="80" rx="15" ry="19" fill="#263238" transform="rotate(-18 60 80)"/>' +
+          '<ellipse cx="110" cy="80" rx="15" ry="19" fill="#263238" transform="rotate(18 110 80)"/>' +
+          '<circle cx="62" cy="78" r="6" fill="#fff"/><circle cx="108" cy="78" r="6" fill="#fff"/>' +
+          '<circle cx="63" cy="79" r="3" fill="#263238"/><circle cx="107" cy="79" r="3" fill="#263238"/>' +
+          '<ellipse cx="85" cy="100" rx="8" ry="6" fill="#263238"/>' +
+          '<path d="M72 114 Q85 126 98 114" stroke="#263238" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="42" cy="104" r="9" fill="#ffb3ab" opacity=".8"/><circle cx="128" cy="104" r="9" fill="#ffb3ab" opacity=".8"/>' +
+          '<path d="M52 138 Q85 122 118 138 L112 172 Q85 182 58 172 Z" fill="#263238"/>' +
+          '<ellipse cx="85" cy="152" rx="24" ry="18" fill="#ffffff"/>' +
+          '<path d="M118 140 Q146 122 140 96" stroke="#263238" stroke-width="17" fill="none" stroke-linecap="round"/>' +
+          '<path d="M52 142 Q30 158 40 174" stroke="#263238" stroke-width="17" fill="none" stroke-linecap="round"/>' +
+          "</svg>";
+      }
+
+      function renderHome() {
+        var xp = totalXp();
+        var level = Math.floor(xp / 100) + 1;
+        var into = xp % 100;
+        var totalStars = ALL_WORDS.reduce(function (s, w) { return s + wordStars(w.id); }, 0);
+        var playedToday = store.lastPlayedDay === todayKey();
+        var html = '<div class="hero"><div class="panda-wrap">' + pandaSvg() + '</div>' +
+          '<div class="card"><h1 class="zh">你好！我是熊猫老师</h1>' +
+          '<p class="sub">Hi! First listen, then say it out loud — characters come later!</p>' +
+          '<div class="stat-row"><span class="pill sunny">🏆 Level ' + level + "</span>" +
+          '<span class="pill">⭐ ' + totalStars + " / " + (ALL_WORDS.length * 3) + "</span>" +
+          '<span class="pill">✨ ' + xp + " XP</span></div>" +
+          '<div class="bar mt3" role="progressbar" aria-valuenow="' + into + '" aria-valuemin="0" aria-valuemax="100" aria-label="Level progress"><div style="width:' + into + '%"></div></div>' +
+          '<button type="button" class="btn big green mt5" onclick="App.dailySpeak()"><span aria-hidden="true" style="font-size:1.9rem">🎤</span>' +
+          '<span><span class="zh">今日说一说</span> Daily Speaking' +
+          (playedToday ? '<span class="zh"> · 今天说过啦，再来一次！</span>' : "") + "</span></button>" +
+          '<button type="button" class="btn coral mt3" onclick="App.micTest()"><span aria-hidden="true" style="font-size:1.7rem">🎙️</span>' +
+          '<span class="zh">先试试麦克风</span><span>Test the mic</span></button>' +
+          "</div></div>";
+        html += '<h2 class="zh mt8" style="font-size:1.9rem;font-weight:900">选一个地方开始吧 <span class="dim" style="font-size:1.2rem">Pick a place to explore</span></h2><div class="theme-grid">';
+        THEMES.forEach(function (theme) {
+          var stars = theme.words.reduce(function (s, w) { return s + wordStars(w.id); }, 0);
+          var learned = theme.words.filter(function (w) { return prog(w.id).seen > 0; }).length;
+          html += '<button type="button" class="theme-card" onclick="App.openTheme(\'' + theme.id + '\')" aria-label="' + esc(theme.zh + " " + theme.en) + '">' +
+            '<span class="theme-emoji" aria-hidden="true" style="background:' + theme.color + '26">' + theme.emoji + "</span>" +
+            "<span><span class=\"theme-name zh\">" + esc(theme.zh) + "</span>" +
+            (store.showPinyin ? '<span class="theme-meta">' + esc(theme.pinyin) + "</span>" : "") +
+            '<span class="theme-meta">' + esc(theme.en) + " · " + learned + "/" + theme.words.length + " words</span>" +
+            starsHtml(Math.round(stars / (theme.words.length * 3) * 3)) + "</span>" +
+            '<span class="chev" aria-hidden="true" style="color:' + theme.color + '">›</span></button>';
+        });
+        html += "</div>";
+        html += '<div class="mt8 center" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">' +
+          '<button type="button" class="btn plain auto" onclick="App.togglePinyin()" aria-pressed="' + store.showPinyin + '">' +
+          (store.showPinyin ? "拼音 ON · pinyin shown" : "拼音 OFF · 认字挑战！") + "</button>" +
+          '<button type="button" class="btn plain auto" onclick="App.parent()"><span class="zh">家长看</span> For Parents</button></div>' +
+          '<p class="zh center mt6 dim" style="font-size:1.12rem;font-weight:700">每天玩 10 分钟，中文越来越厉害！Play a little every day!</p>';
+        app.innerHTML = html;
+      }
+
+      function renderTheme(theme) {
+        var spokenWords = theme.words.filter(function (w) { return prog(w.id).spoken > 0; }).length;
+        var charUnlocked = spokenWords >= 4;
+        var modes = [
+          { step: "1", emoji: "👂", zh: "先听一听", en: "Listen First", desc: "看图片，听一听，跟我读完整的句子", locked: false, action: "App.learn('" + theme.id + "',0)" },
+          { step: "2", emoji: "🎤", zh: "说一说", en: "Say It Out Loud", desc: "跟读、回答问题、看图说话，说完整的句子", locked: false, hero: true, action: "App.speakTheme('" + theme.id + "')" },
+          { step: "3", emoji: "🔍", zh: "听一听，找一找", en: "Listen & Find", desc: "听到哪个词，就点哪张图", locked: false, action: "App.quiz('" + theme.id + "','listen')" },
+          { step: "4", emoji: "🧩", zh: "拼句子", en: "Build a Sentence", desc: "把词排好，拼成一句话，再读出来", locked: false, action: "App.sentenceGame('" + theme.id + "')" },
+          { step: "5", emoji: charUnlocked ? "👀" : "🔒", zh: "汉字眼熟配对", en: "Character Matching",
+            desc: charUnlocked ? "最后一步：看图片，把汉字配对，眼熟就好" : "先开口说：说过 " + spokenWords + "/4 个词的句子后解锁",
+            locked: !charUnlocked,
+            action: charUnlocked ? "App.quiz('" + theme.id + "','char')" : "App.speakTheme('" + theme.id + "')" }
+        ];
+        var html = backBtn("返回 Back", "") +
+          '<div class="mt4" style="display:flex;align-items:center;gap:16px">' +
+          '<span class="theme-emoji" aria-hidden="true" style="width:80px;height:80px;font-size:3rem;background:' + theme.color + '26">' + theme.emoji + "</span>" +
+          '<div><h1 class="zh" style="font-size:2.5rem;font-weight:900">' + esc(theme.zh) + "</h1>" +
+          '<p class="dim" style="font-size:1.12rem;font-weight:800">' +
+          (store.showPinyin ? esc(theme.pinyin) + " · " : "") + esc(theme.en) + "</p></div></div>";
+        html += '<div class="mode-grid">';
+        modes.forEach(function (m) {
+          html += '<button type="button" class="mode-card' + (m.hero ? " hero-mode" : "") + (m.locked ? " locked" : "") +
+            '" onclick="' + m.action + '"' + (m.locked ? "" : ' style="background:' + theme.color + '"') +
+            ' aria-label="' + esc(m.zh + " " + m.en + (m.locked ? " 还没解锁，先去说一说" : "")) + '">' +
+            '<span class="mode-step" aria-hidden="true">' + m.step + "</span>" +
+            '<span class="mode-emoji" aria-hidden="true">' + m.emoji + "</span>" +
+            '<span><span class="mode-name zh">' + esc(m.zh) + '</span><span class="mode-en">' + esc(m.en) +
+            '</span><span class="mode-desc zh">' + esc(m.desc) + "</span></span></button>";
+        });
+        html += "</div>";
+        html += '<h2 class="zh mt8" style="font-size:1.55rem;font-weight:900">这里的词 <span class="dim" style="font-size:1.1rem">Tap a word to hear it</span></h2><div class="word-grid">';
+        theme.words.forEach(function (word, i) {
+          html += '<div class="word-tile"><button type="button" style="width:100%" onclick="App.hearWord(\'' + word.id + '\')" aria-label="听 ' + esc(word.zh + " " + word.en) + '">' +
+            '<span class="pic" aria-hidden="true">' + word.emoji + '</span><span class="wzh zh">' + esc(word.zh) + "</span>" +
+            (store.showPinyin ? '<span class="wmeta">' + esc(word.pinyin) + "</span>" : "") +
+            '<span class="wmeta">' + esc(word.en) + "</span></button>" +
+            '<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px 0">' +
+            starsHtml(wordStars(word.id), "1rem") +
+            '<button type="button" class="learn-btn" onclick="App.learn(\'' + theme.id + "'," + i + ')" aria-label="学 ' + esc(word.zh) + '"><span class="zh">学</span> ›</button></div></div>';
+        });
+        html += "</div>";
+        app.innerHTML = html;
+      }
+
+      function renderLearn(theme, index) {
+        var word = theme.words[index];
+        record(word.id, "seen");
+        var html = '<div class="row-between">' + backBtn("返回 Back", theme.id) +
+          '<span class="count-pill">' + (index + 1) + " / " + theme.words.length + "</span></div>";
+        html += '<div class="card play-card anim-pop"><div class="split">' +
+          '<div class="pic-side"><div class="big-pic" aria-hidden="true">' + word.emoji + "</div>" +
+          '<div class="center" style="font-size:1.5rem;font-weight:900;color:' + theme.color + '">' + esc(word.en) + "</div></div>" +
+          '<div class="main-side center">' +
+          '<div class="zh" style="font-size:3.6rem;font-weight:900;line-height:1.15">' + esc(word.zh) +
+          (store.showPinyin ? '<span class="dim" style="font-size:1.4rem;font-weight:800;margin-left:10px">' + esc(word.pinyin) + "</span>" : "") + "</div>" +
+          '<div class="model-box"><div class="model-sentence zh" style="font-size:2.5rem">' + esc(word.sentence) + "</div>" +
+          (store.showPinyin ? '<div class="model-pinyin">' + esc(word.sentencePinyin) + "</div>" : "") +
+          '<div class="dim" style="font-size:1.12rem;font-weight:800;margin-top:4px">' + esc(word.sentenceEn) + "</div></div>" +
+          '<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap" class="mt4">' +
+          '<button type="button" class="btn coral auto" onclick="App.hearWord(\'' + word.id + '\')">🔊 <span class="zh">听一听</span></button>' +
+          '<button type="button" class="btn plain auto" onclick="App.hearSentence(\'' + word.id + '\')">🔊 <span class="zh">听句子</span></button></div>' +
+          '<div id="check-slot"></div>' +
+          '<div class="trace-wrap"><p class="zh" style="font-size:1.2rem;font-weight:900">用手指描一描这个字 <span class="dim">Trace it!</span></p>' +
+          '<canvas id="trace" width="640" height="640" aria-label="描字 Trace the character"></canvas>' +
+          '<div class="mt3"><button type="button" class="btn soft auto" onclick="App.clearTrace()"><span class="zh">擦掉重描</span> Clear</button></div></div>' +
+          "</div></div></div>";
+        html += '<div class="play-card" style="display:flex;gap:12px">' +
+          '<button type="button" class="btn plain" style="flex:1" onclick="App.learn(\'' + theme.id + "'," + ((index + theme.words.length - 1) % theme.words.length) + ')">← <span class="zh">上一个</span></button>' +
+          '<button type="button" class="btn" style="flex:2;color:#fff;background:' + theme.color + '" onclick="App.learn(\'' + theme.id + "'," + ((index + 1) % theme.words.length) + ')"><span class="zh">下一个</span> Next →</button></div>';
+        app.innerHTML = html;
+        mountSpeakCheck(document.getElementById("check-slot"), {
+          promptZh: "跟我读：" + word.sentence,
+          target: word.sentence,
+          altTarget: word.answer,
+          keyWord: word.zh,
+          replayText: word.sentence,
+          onSaid: function () { record(word.id, "spoken"); }
+        });
+        initTrace(word.zh, theme.color);
+        setTimeout(function () { speakWord(word); }, 350);
+      }
+      function initTrace(text, color) {
+        var canvas = document.getElementById("trace");
+        if (!canvas) return;
+        var ctx = canvas.getContext("2d");
+        function guide() {
+          ctx.clearRect(0, 0, 640, 640);
+          ctx.strokeStyle = "rgba(120,160,150,.35)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([14, 12]);
+          ctx.beginPath();
+          ctx.moveTo(320, 30); ctx.lineTo(320, 610);
+          ctx.moveTo(30, 320); ctx.lineTo(610, 320);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(120,160,150,.28)";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "900 " + (text.length > 1 ? 300 : 430) + "px 'PingFang SC','Microsoft YaHei',sans-serif";
+          ctx.fillText(text, 320, 335);
+        }
+        guide();
+        canvas._guide = guide;
+        var drawing = false, last = null;
+        function pos(e) {
+          var r = canvas.getBoundingClientRect();
+          var t = e.touches ? e.touches[0] : e;
+          return { x: (t.clientX - r.left) * 640 / r.width, y: (t.clientY - r.top) * 640 / r.height };
+        }
+        function start(e) { drawing = true; last = pos(e); e.preventDefault(); }
+        function move(e) {
+          if (!drawing) return;
+          var p = pos(e);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 26;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          last = p;
+          e.preventDefault();
+        }
+        function end() { drawing = false; }
+        canvas.addEventListener("touchstart", start, { passive: false });
+        canvas.addEventListener("touchmove", move, { passive: false });
+        canvas.addEventListener("touchend", end);
+        canvas.addEventListener("mousedown", start);
+        canvas.addEventListener("mousemove", move);
+        canvas.addEventListener("mouseup", end);
+        canvas.addEventListener("mouseleave", end);
+      }
+
+      function resultHtml(titleZh, titleEn, backTarget, againAction) {
+        return '<div class="card play-card center anim-pop" style="margin-top:40px">' +
+          '<div style="font-size:6rem;line-height:1.1" aria-hidden="true">🎉</div>' +
+          '<h1 class="zh" style="font-size:2.6rem;font-weight:900">' + esc(titleZh) + "</h1>" +
+          '<p class="dim" style="font-size:1.3rem;font-weight:800;margin-top:8px">' + esc(titleEn) + "</p>" +
+          '<div style="font-size:3rem;margin-top:12px" aria-hidden="true">⭐⭐⭐</div>' +
+          '<button type="button" class="btn big green mt5" onclick="' + againAction + '"><span class="zh">再玩一次</span> Play again</button>' +
+          '<button type="button" class="btn plain mt3" onclick="App.goHome(\'' + (backTarget || "") + '\')"><span class="zh">回去</span> Back</button></div>';
+      }
+      function progressHeader(backTarget, idx, total, extra) {
+        return '<div class="row-between">' + backBtn("返回 Back", backTarget) +
+          '<span class="count-pill">' + (idx + 1) + " / " + total + (extra ? " · " + extra : "") + "</span></div>" +
+          '<div class="bar thin mt3"><div style="width:' + Math.round(idx / total * 100) + '%"></div></div>';
+      }
+
+      /* ---- 说一说: 跟读 / 回答问题 / 看图说话 (the core) ---- */
+      var ACTIVITY_META = {
+        repeat: { zh: "跟读", en: "Listen, then repeat the whole sentence", emoji: "🦜" },
+        answer: { zh: "回答问题", en: "Answer in a full sentence", emoji: "💬" },
+        picture: { zh: "看图说话", en: "Look at the picture and say a sentence", emoji: "🖼️" }
+      };
+      function renderSpeak() {
+        if (!session) {
+          var rounds;
+          if (screen.themeId) {
+            rounds = shuffle(themeById(screen.themeId).words);
+          } else {
+            rounds = shuffle(ALL_WORDS).sort(function (a, b) {
+              return prog(a.id).spoken - prog(b.id).spoken;
+            }).slice(0, 6);
+          }
+          session = { rounds: rounds, idx: 0, revealed: false, said: false, saidCount: 0, finished: false };
+        }
+        var s = session;
+        if (s.finished) {
+          app.innerHTML = resultHtml("你说了好多中文！",
+            "You spoke " + s.saidCount + " full sentences in Chinese!",
+            screen.themeId || "",
+            screen.themeId ? "App.speakTheme('" + screen.themeId + "')" : "App.dailySpeak()");
+          chime(true);
+          return;
+        }
+        var word = s.rounds[s.idx];
+        var theme = WORD_THEME[word.id];
+        var activity = ["repeat", "answer", "picture"][s.idx % 3];
+        var meta = ACTIVITY_META[activity];
+        var model = activity === "answer" ? word.answer : word.sentence;
+        var modelPinyin = activity === "answer" ? word.answerPinyin : word.sentencePinyin;
+        var showModel = activity === "repeat" || s.revealed;
+
+        var html = progressHeader(screen.themeId || "", s.idx, s.rounds.length, "🎤 " + s.saidCount);
+        html += '<div class="center mt5"><span class="activity-pill" style="background:' + theme.color + '">' +
+          '<span aria-hidden="true">' + meta.emoji + '</span><span class="zh">' + meta.zh + "</span></span>" +
+          '<p class="dim" style="font-size:1.25rem;font-weight:800;margin-top:8px">' + meta.en + "</p></div>";
+        html += '<div class="card play-card anim-pop"><div class="split">' +
+          '<div class="pic-side"><div class="big-pic" aria-hidden="true">' + word.emoji + "</div>" +
+          '<div class="center" style="font-size:1.5rem;font-weight:900;color:' + theme.color + '">' + esc(word.en) + "</div></div>" +
+          '<div class="main-side">';
+        if (activity === "answer") {
+          html += '<div class="model-box" style="margin-top:0"><div class="question-zh zh">' + esc(theme.question) + "</div>" +
+            (store.showPinyin ? '<div class="model-pinyin">' + esc(theme.questionPinyin) + "</div>" : "") +
+            '<div class="dim" style="font-size:1.12rem;font-weight:800">' + esc(theme.questionEn) + "</div>" +
+            '<button type="button" class="btn coral mt3" onclick="App.hearQuestion(\'' + theme.id + '\')">🔊 <span class="zh">听问题</span> Hear the question</button></div>';
+        }
+        if (activity === "repeat") {
+          html += '<button type="button" class="btn big coral" onclick="App.hearWord(\'' + word.id + '\')">🔊 <span class="zh">先听一听</span> Listen first</button>';
+        }
+        if (showModel) {
+          html += '<div class="model-box anim-pop"><div class="model-label zh">' +
+            (activity === "answer" ? "这样回答 Say it like this" : "完整的句子 The full sentence") + "</div>" +
+            '<div class="model-sentence zh">' + esc(model) + "</div>" +
+            (store.showPinyin ? '<div class="model-pinyin">' + esc(modelPinyin) + "</div>" : "") +
+            '<button type="button" class="btn plain mt3" onclick="App.hearText(\'' + esc(model) + '\')">🔊 <span class="zh">听这句话</span></button></div>';
+        } else {
+          html += '<div class="center mt4"><p class="zh" style="font-size:1.85rem;font-weight:900">' +
+            (activity === "answer" ? "用完整的句子回答哦！" : "看着图片，说一句完整的话！") + "</p>" +
+            '<p class="dim" style="font-size:1.12rem;font-weight:800;margin-top:4px">' +
+            (activity === "answer" ? "Answer with a full sentence — not just one word!" : "Say a full sentence about the picture!") + "</p>" +
+            '<button type="button" class="btn sunny mt3" onclick="App.revealHint()">💡 <span class="zh">给我一点提示</span> Hint</button></div>';
+        }
+        html += '<div id="check-slot"></div></div></div></div>';
+        var last = s.idx + 1 >= s.rounds.length;
+        html += '<div class="play-card"><button type="button" class="btn big ' + (s.said ? "green" : "plain") +
+          '" onclick="App.speakNext()"><span class="zh">' +
+          (last ? "完成！Finish 🎉" : s.said ? "下一句 Next →" : "先跳过 Skip →") + "</span></button></div>";
+        app.innerHTML = html;
+        mountSpeakCheck(document.getElementById("check-slot"), {
+          promptZh: activity === "repeat" ? "跟我读：" + model
+            : "大声说：" + (showModel ? model : "完整的句子！"),
+          target: model,
+          altTarget: activity === "answer" ? word.sentence : word.answer,
+          keyWord: word.zh,
+          replayText: model,
+          onSaid: function () {
+            s.said = true;
+            s.saidCount += 1;
+            record(word.id, "spoken");
+            /* refresh the Next button without wiping the verdict */
+            setTimeout(function () { if (session === s && !s.finished) renderSpeakKeep(); }, 60);
+          }
+        });
+        if (check && s.said) { check.said = true; renderCheck(); }
+        if (s.autoPlayedFor !== s.idx) {
+          s.autoPlayedFor = s.idx;
+          setTimeout(function () {
+            if (activity === "answer") speak(theme.question);
+            else if (activity === "repeat") speakWord(word);
+          }, 350);
+        }
+      }
+      /* Re-render speak screen but keep the current verdict visible. */
+      function renderSpeakKeep() {
+        var verdict = check ? check.verdict : null;
+        var parentMode = check ? check.parentMode : false;
+        renderSpeak();
+        if (check) {
+          check.verdict = verdict;
+          check.parentMode = parentMode;
+          check.said = true;
+          renderCheck();
+        }
+      }
+
+      /* ---- 听一听找一找 / 汉字眼熟配对 ---- */
+      function renderQuiz() {
+        var theme = themeById(screen.themeId);
+        if (!session) {
+          var words = shuffle(theme.words).slice(0, 6);
+          session = {
+            questions: words.map(function (w) {
+              var others = shuffle(theme.words.filter(function (o) { return o.id !== w.id; })).slice(0, 3);
+              return { word: w, options: shuffle([w].concat(others)) };
+            }),
+            idx: 0, picked: null, wrongPicks: {}, firstTryCorrect: 0, finished: false
+          };
+        }
+        var s = session;
+        if (s.finished) {
+          app.innerHTML = resultHtml(
+            screen.mode === "listen" ? "你的耳朵真厉害！" : "汉字越来越眼熟啦！",
+            "You got " + s.firstTryCorrect + " of " + s.questions.length + " right on the first try!",
+            theme.id, "App.quiz('" + theme.id + "','" + screen.mode + "')");
+          chime(true);
+          return;
+        }
+        var q = s.questions[s.idx];
+        var solved = s.picked === q.word.id;
+        var html = progressHeader(theme.id, s.idx, s.questions.length, "⭐ " + s.firstTryCorrect);
+        html += '<div class="card play-card center anim-pop">';
+        if (screen.mode === "listen") {
+          html += '<p class="zh" style="font-size:1.85rem;font-weight:900">听一听，点对的图片！</p>' +
+            '<p class="dim" style="font-size:1.12rem;font-weight:800">Listen and tap the right picture!</p>' +
+            '<button type="button" class="btn big coral mt4" onclick="App.hearWordOnly(\'' + q.word.id + '\')">🔊 <span class="zh">听一听</span> Hear it</button>';
+        } else {
+          html += '<p class="zh" style="font-size:1.85rem;font-weight:900">哪个汉字是它？眼熟就好！</p>' +
+            '<p class="dim" style="font-size:1.12rem;font-weight:800">Which characters go with “' + esc(q.word.en) + '”? No rush!</p>' +
+            '<div class="big-pic anim-pop" aria-hidden="true">' + q.word.emoji + "</div>" +
+            '<div style="font-size:1.5rem;font-weight:900;color:' + theme.color + '">' + esc(q.word.en) + "</div>";
+        }
+        html += '<div class="option-grid">';
+        q.options.forEach(function (opt) {
+          var cls = "option";
+          if (solved && opt.id === q.word.id) cls += " right anim-pop";
+          else if (s.wrongPicks[opt.id]) cls += " wrong anim-shake";
+          html += '<button type="button" class="' + cls + '" onclick="App.quizPick(\'' + opt.id + '\')" aria-label="' +
+            esc(screen.mode === "listen" ? opt.en : opt.zh) + '">';
+          if (screen.mode === "listen") {
+            html += '<span class="opic" aria-hidden="true">' + opt.emoji + '</span><span class="oen">' + esc(opt.en) + "</span>";
+          } else {
+            html += '<span class="ochar zh">' + esc(opt.zh) + "</span>" +
+              (store.showPinyin ? '<span class="oen">' + esc(opt.pinyin) + "</span>" : "");
+          }
+          html += "</button>";
+        });
+        html += "</div>";
+        if (solved) {
+          html += '<div class="verdict good anim-pop"><div class="v-title zh">✅ 对啦！' + esc(q.word.zh) + "！</div>" +
+            '<div class="v-line zh">' + esc(q.word.sentence) + "</div>" + starBurstHtml() + "</div>" +
+            '<button type="button" class="btn big green mt4" onclick="App.quizNext()"><span class="zh">' +
+            (s.idx + 1 >= s.questions.length ? "完成！Finish 🎉" : "下一个 Next →") + "</span></button>";
+        } else if (Object.keys(s.wrongPicks).length) {
+          html += '<div class="verdict bad anim-shake"><div class="v-title zh">❌ 不是这个，再想想！</div>' +
+            '<p class="v-note zh">' + (screen.mode === "listen" ? "再听一遍，慢慢选。" : "看看图片，再选一次。") + "</p></div>";
+        }
+        html += "</div>";
+        app.innerHTML = html;
+        if (screen.mode === "listen" && !solved && !s.heardFor) {
+          s.heardFor = q.word.id;
+          setTimeout(function () { speak(q.word.zh); }, 350);
+        }
+      }
+
+      /* ---- 拼句子 ---- */
+      function renderSentence() {
+        var theme = themeById(screen.themeId);
+        if (!session) {
+          session = { rounds: shuffle(theme.words).slice(0, 6), idx: 0, placed: [], done: false, finished: false, saidCount: 0 };
+          session.tiles = shuffle(session.rounds[0].tiles.map(function (t, i) { return { text: t, key: i }; }));
+        }
+        var s = session;
+        if (s.finished) {
+          app.innerHTML = resultHtml("你拼了好多句子！", "You built " + s.rounds.length + " sentences!",
+            theme.id, "App.sentenceGame('" + theme.id + "')");
+          chime(true);
+          return;
+        }
+        var word = s.rounds[s.idx];
+        var html = progressHeader(theme.id, s.idx, s.rounds.length, "");
+        html += '<div class="card play-card center anim-pop">' +
+          '<p class="zh" style="font-size:1.85rem;font-weight:900">把词排好，拼成一句话！</p>' +
+          '<p class="dim" style="font-size:1.12rem;font-weight:800">Tap the words in order to build the sentence!</p>' +
+          '<div class="big-pic" style="font-size:6.5rem" aria-hidden="true">' + word.emoji + "</div>" +
+          '<button type="button" class="btn coral auto" onclick="App.hearSentence(\'' + word.id + '\')">🔊 <span class="zh">先听一听</span></button>' +
+          '<div class="answer-slot"><div class="tile-row" style="margin-top:0">';
+        if (!s.placed.length) {
+          html += '<span class="dim zh" style="font-size:1.2rem;font-weight:800;align-self:center">点下面的词，放到这里</span>';
+        }
+        s.placed.forEach(function (tile, i) {
+          html += '<button type="button" class="tile placed zh" onclick="App.unplaceTile(' + i + ')" aria-label="拿掉 ' + esc(tile.text) + '">' + esc(tile.text) + "</button>";
+        });
+        html += '</div></div><div class="tile-row">';
+        s.tiles.forEach(function (tile) {
+          var used = s.placed.some(function (p) { return p.key === tile.key; });
+          html += '<button type="button" class="tile zh' + (used ? " used" : "") + '" ' +
+            (used || s.done ? "disabled" : "") + ' onclick="App.placeTile(' + tile.key + ')">' + esc(tile.text) + "</button>";
+        });
+        html += "</div>";
+        if (s.done) {
+          html += '<div class="verdict good anim-pop"><div class="v-title zh">✅ 拼对啦！</div>' +
+            '<div class="v-big zh">' + esc(word.sentence) + "</div>" + starBurstHtml() + "</div>" +
+            '<div id="check-slot"></div>' +
+            '<button type="button" class="btn big green mt4" onclick="App.sentenceNext()"><span class="zh">' +
+            (s.idx + 1 >= s.rounds.length ? "完成！Finish 🎉" : "下一句 Next →") + "</span></button>";
+        } else if (s.placed.length === word.tiles.length) {
+          html += '<div class="verdict bad anim-shake"><div class="v-title zh">❌ 顺序不对哦，再试试！</div>' +
+            '<p class="v-note zh">听一遍，点上面的词可以拿掉重排。</p></div>';
+        }
+        html += "</div>";
+        app.innerHTML = html;
+        if (s.done) {
+          mountSpeakCheck(document.getElementById("check-slot"), {
+            promptZh: "读出来：" + word.sentence,
+            target: word.sentence,
+            altTarget: word.answer,
+            keyWord: word.zh,
+            replayText: word.sentence,
+            onSaid: function () { record(word.id, "spoken"); }
+          });
+        }
+      }
+
+      /* ---- 试麦克风 (the point of the standalone version) ---- */
+      var micTestState = null;
+      function renderMicTest() {
+        if (!micTestState) micTestState = { phase: "idle", heard: "", reason: "" };
+        var st = micTestState;
+        var ctx = micContext();
+        var ctxText = ctx === "wechat" ? "微信里打开（用不了麦克风）"
+          : ctx === "embedded" ? "嵌在别的页面里（iPad 会挡麦克风）"
+          : "直接在浏览器里打开 ✅";
+        var diag = [
+          { label: "打开方式", value: ctxText, ok: ctx === "browser" },
+          { label: "语音识别", value: srCtor() ? "这个浏览器支持 ✅" : "这个浏览器不支持（可用录音/家长来判）", ok: !!srCtor() },
+          { label: "麦克风接口", value: (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? "有 ✅" : "没有（需要 https 链接在 Safari 打开）", ok: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) },
+          { label: "中文语音", value: zhVoice ? "有（" + zhVoice.name + "）✅" : "没找到中文语音包，朗读可能不准", ok: !!zhVoice }
+        ];
+        var html = backBtn("返回 Back", "") +
+          '<div class="card play-card center anim-pop" style="margin-top:24px">' +
+          '<div style="font-size:5.5rem;line-height:1.1" aria-hidden="true">🎤</div>' +
+          '<h1 class="zh" style="font-size:2.4rem;font-weight:900">试试麦克风</h1>' +
+          '<p class="zh dim" style="font-size:1.2rem;font-weight:800;margin-top:8px">点下面的大按钮，弹窗时点「允许」，<br>然后大声说一句中文，比如「我想吃苹果」。</p>' +
+          '<button type="button" class="btn plain mt4" onclick="App.hearText(\'你好！我是熊猫老师。\')">🔊 <span class="zh">先听听声音</span></button>';
+        if (st.phase === "starting") {
+          html += '<button type="button" class="btn big red mt4" disabled>🔴 <span class="zh">正在打开麦克风…弹窗请点「允许」</span></button>';
+        } else if (st.phase === "listening") {
+          html += '<button type="button" class="btn big red mt4" disabled>🔴 <span class="zh">我在听…大声说吧！</span></button>' +
+            '<div class="interim zh" aria-live="polite">' + (st.heard ? "「" + esc(st.heard) + "」" : "…") + "</div>";
+        } else {
+          html += '<button type="button" class="btn big green mt4" onclick="App.runMicTest()">🎤 <span class="zh">点我，试麦克风</span></button>';
+        }
+        if (st.phase === "ok") {
+          html += '<div class="verdict good anim-pop"><div class="v-title zh">✅ 麦克风好用！</div>' +
+            '<div class="v-line zh" style="color:var(--green-text)">我听到你说：「' + esc(st.heard) + '」</div>' +
+            '<p class="zh" style="font-size:1.1rem;font-weight:800;margin-top:8px;color:var(--green-text)">可以去「说一说」里正式练啦，说对出绿色、说错出红色。</p>' + starBurstHtml() + "</div>" +
+            '<button type="button" class="btn big green mt4" onclick="App.dailySpeak()">🎤 <span class="zh">去说一说</span></button>';
+        } else if (st.phase === "nohear") {
+          html += '<div class="verdict bad anim-shake"><div class="v-title zh">❌ 麦克风打开了，但我没听清</div>' +
+            '<p class="v-note zh">靠近 iPad，大声一点再试一次。语音识别还要联网，请连上 Wi-Fi。</p></div>';
+        } else if (st.phase === "blocked") {
+          html += '<div class="verdict bad" style="text-align:left"><div class="v-title zh">🎤 麦克风没打开</div>' +
+            '<p class="v-note zh" style="font-size:1.15rem">' + esc(st.reason) + "</p>" + micHelpHtml() + "</div>";
+        }
+        html += '<div class="diag">' + diag.map(function (d) {
+          return "<div>" + esc(d.label) + '：<span class="' + (d.ok ? "ok" : "no") + '">' + esc(d.value) + "</span></div>";
+        }).join("") + "</div>";
+        html += '<p class="zh dim" style="font-size:1rem;font-weight:700;margin-top:16px;text-align:left">这是独立版：不套任何外壳，进度存在这台 iPad 的浏览器里。在 Safari 里点分享 →「添加到主屏幕」，以后像 App 一样点开就能玩。</p>';
+        html += "</div>";
+        app.innerHTML = html;
+      }
+      function runMicTest() {
+        var Ctor = srCtor();
+        micTestState = { phase: "starting", heard: "", reason: "" };
+        renderMicTest();
+        requestMic(function () {
+          if (!Ctor) {
+            micTestState = { phase: "blocked", heard: "", reason: "麦克风权限打开了 ✅，但这个浏览器没有语音识别，判不了对错。游戏里可以用录音回听 + 家长来判。建议用 iPad 的 Safari 打开。" };
+            renderMicTest();
+            return;
+          }
+          var recog = new Ctor();
+          recog.lang = "zh-CN";
+          recog.interimResults = true;
+          recog.continuous = false;
+          recog.maxAlternatives = 1;
+          var finals = [], interim = "", error = null, started = false, finished = false;
+          micTestState = { phase: "listening", heard: "", reason: "" };
+          renderMicTest();
+          function finalize() {
+            if (finished) return;
+            finished = true;
+            if (error === "not-allowed" || error === "service-not-allowed") {
+              micTestState = { phase: "blocked", heard: "", reason: "麦克风打开了，但语音识别没启动。多半是 iPad 的「听写」关着：设置 → 通用 → 键盘 → 启用听写，打开后再试。" };
+            } else if (error === "network") {
+              micTestState = { phase: "blocked", heard: "", reason: "网络不好，语音识别需要联网。连上 Wi-Fi 再试一次。" };
+            } else {
+              var heard = (finals.join("") || interim).trim();
+              micTestState = heard
+                ? { phase: "ok", heard: heard, reason: "" }
+                : { phase: "nohear", heard: "", reason: "" };
+              if (heard) { chime(true); speak("麦克风好用！我听到你说话了。"); }
+            }
+            renderMicTest();
+          }
+          recog.onstart = function () { started = true; };
+          recog.onresult = function (e) {
+            started = true;
+            interim = "";
+            for (var i = e.resultIndex; i < e.results.length; i++) {
+              var r = e.results[i];
+              if (!r || !r[0]) continue;
+              if (r.isFinal) finals.push(r[0].transcript || "");
+              else interim += r[0].transcript || "";
+            }
+            micTestState.heard = finals.join("") || interim;
+            renderMicTest();
+          };
+          recog.onerror = function (e) { error = e.error; setTimeout(finalize, 800); };
+          recog.onend = finalize;
+          try {
+            recog.start();
+            setTimeout(function () {
+              if (!started && !finished) {
+                finished = true;
+                try { recog.abort(); } catch (e) {}
+                micTestState = { phase: "blocked", heard: "", reason: "麦克风没反应，语音识别没启动。请检查 iPad「设置 → 通用 → 键盘 → 启用听写」是打开的，连上 Wi-Fi，再试一次。" };
+                renderMicTest();
+              }
+            }, 5000);
+            setTimeout(function () { try { recog.stop(); } catch (e) {} }, 12000);
+          } catch (e) {
+            micTestState = { phase: "blocked", heard: "", reason: "麦克风打不开。按下面的步骤检查，再试一次。" };
+            renderMicTest();
+          }
+        }, function (name) {
+          micTestState = { phase: "blocked", heard: "", reason: blockedReason(name) };
+          renderMicTest();
+        });
+      }
+
+      /* ---- 家长看 ---- */
+      var confirmReset = false;
+      function renderParent() {
+        var rows = ALL_WORDS.map(function (w) { return prog(w.id); });
+        function sum(key) { return rows.reduce(function (s, p) { return s + p[key]; }, 0); }
+        var learned = rows.filter(function (p) { return p.seen > 0; }).length;
+        var mastered = ALL_WORDS.filter(function (w) { return wordStars(w.id) === 3; }).length;
+        var stats = [
+          { label: "开口说完整句子的次数", value: String(sum("spoken")) },
+          { label: "学过的词", value: learned + " / " + ALL_WORDS.length },
+          { label: "听力答对（第一次）", value: sum("listenTotal") ? sum("listenCorrect") + " / " + sum("listenTotal") : "还没玩" },
+          { label: "拼好的句子", value: String(sum("sentenceDone")) },
+          { label: "汉字眼熟配对答对", value: sum("charTotal") ? sum("charCorrect") + " / " + sum("charTotal") : "还没解锁/没玩" },
+          { label: "完全掌握的词（3 星）", value: String(mastered) }
+        ];
+        var html = '<div class="zh">' + backBtn("返回 Back", "") +
+          '<h1 style="font-size:2.4rem;font-weight:900;margin-top:16px">家长看：学习进度</h1>' +
+          '<p class="parent-copy dim" style="margin-top:8px">这个游戏严格按「先听 → 说完整正规的句子 → 最后汉字眼熟」的顺序设计：先听一听，再到「说一说」里跟读、回答问题、看图说话，每次都说完整的句子；汉字只在最后做眼熟配对，而且要先开口说过 4 个词的句子才会解锁，不会一上来就考认字。界面指令是英文（他在学校能读），中文是学习目标，拼音是桥梁。</p>' +
+          '<div class="stat-grid">' + stats.map(function (s) {
+            return '<div class="stat-box"><div class="v">' + esc(s.value) + '</div><div class="l">' + esc(s.label) + "</div></div>";
+          }).join("") + "</div>";
+        html += '<h2 style="font-size:1.6rem;font-weight:900;margin-top:32px">每个主题的进度</h2>';
+        THEMES.forEach(function (theme) {
+          var stars = theme.words.reduce(function (s, w) { return s + wordStars(w.id); }, 0);
+          var max = theme.words.length * 3;
+          html += '<div class="card" style="margin-top:12px;border-radius:1.5rem;padding:18px">' +
+            '<div class="row-between"><span style="font-size:1.25rem;font-weight:900">' + theme.emoji + " " + esc(theme.zh) +
+            '</span><span style="font-weight:900">⭐ ' + stars + " / " + max + "</span></div>" +
+            '<div class="bar thin mt3" style="background:var(--surface-alt)"><div style="width:' + Math.round(stars / max * 100) + "%;background:" + theme.color + '"></div></div>' +
+            '<div class="word-chips">' + theme.words.map(function (w) {
+              var st = wordStars(w.id);
+              var cls = st === 3 ? "chip mastered" : prog(w.id).seen > 0 ? "chip" : "chip unseen";
+              return '<span class="' + cls + '">' + w.emoji + " " + esc(w.zh) + (st ? " " + "⭐".repeat(st) : "") + "</span>";
+            }).join("") + "</div></div>";
+        });
+        html += '<h2 style="font-size:1.6rem;font-weight:900;margin-top:32px">在家怎么配合</h2>' +
+          '<ul class="parent-copy" style="padding-left:1.4rem;margin:12px 0 0">' +
+          "<li>每天 10 分钟就够了，贵在天天玩；顺序就是游戏里的 1→5：先听一听、说一说（最重要，多玩这个）、听一听找一找、拼句子，最后才是汉字眼熟配对。</li>" +
+          "<li>他说句子的时候，要求说完整：不要只说「苹果」，要说「我想吃苹果」。跟着一起大声读，读完夸一句「你真厉害」——开口的信心最重要。</li>" +
+          "<li>吃饭、散步时用游戏里的句子跟他说话，比如「你想吃苹果吗？」「看，月亮很亮！」，把词用回生活里。</li>" +
+          "<li>「说一说」会真的听他说：点麦克风按钮说完整的句子，说对了出绿色「你说对了」；说错了会出红色提示，标出哪个字没说对，并可以再听一遍正确的、重新说。只说一个词也会被红色提醒要说完整的句子。</li>" +
+          "<li>这是独立版，不套外壳：把链接在 iPad 的 Safari 里直接打开，点麦克风会弹窗，点「允许」就能判读（首页有「先试试麦克风」可以先验证）。如果点了没弹窗：多半是之前点过「不允许」被 Safari 记住了——地址栏左边点「aA」→「网站设置」→「麦克风」选「允许」；同时检查「设置 → Safari → 麦克风」选「允许」、「设置 → 通用 → 键盘 → 启用听写」打开、屏幕使用时间里麦克风没有选「不允许」。在微信里打开用不了麦克风，要用 Safari。</li>" +
+          "<li>麦克风暂时开不了也能玩：每句下面有「麦克风用不了？家长来判」，孩子大声说完整的句子，家长点「说对了」出绿色、点「说错了」出红色提示并重播正确句子，不会卡住。</li>" +
+          "<li>进度存在这台 iPad 的 Safari 里（换设备不会同步）。在 Safari 里点分享 →「添加到主屏幕」，以后像 App 一样点开就能玩；清 Safari 网站数据会清掉进度。</li>" +
+          "</ul>";
+        html += '<div class="card" style="margin-top:40px;border-radius:1.5rem;padding:20px">';
+        if (!confirmReset) {
+          html += '<button type="button" class="btn plain auto" onclick="App.askReset()">清空学习进度（重新开始）</button>';
+        } else {
+          html += '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">' +
+            '<span style="font-size:1.12rem;font-weight:900">确定要清空全部星星和进度吗？</span>' +
+            '<button type="button" class="btn coral auto" onclick="App.doReset()">确定清空</button>' +
+            '<button type="button" class="btn plain auto" onclick="App.cancelReset()">取消</button></div>';
+        }
+        html += "</div></div>";
+        app.innerHTML = html;
+      }
+
+      /* ================= actions ================= */
+      function wordById(id) { return ALL_WORDS.filter(function (w) { return w.id === id; })[0]; }
+      window.App = {
+        goHome: function (themeId) {
+          micTestState = null;
+          confirmReset = false;
+          go(themeId ? { name: "theme", themeId: themeId } : { name: "home" });
+        },
+        openTheme: function (id) { go({ name: "theme", themeId: id }); },
+        learn: function (themeId, index) { go({ name: "learn", themeId: themeId, index: index }); },
+        dailySpeak: function () { micTestState = null; go({ name: "speak", themeId: null }); },
+        speakTheme: function (id) { go({ name: "speak", themeId: id }); },
+        quiz: function (themeId, mode) { go({ name: "quiz", themeId: themeId, mode: mode }); },
+        sentenceGame: function (themeId) { go({ name: "sentence", themeId: themeId }); },
+        micTest: function () { micTestState = null; go({ name: "mictest" }); },
+        runMicTest: runMicTest,
+        parent: function () { confirmReset = false; go({ name: "parent" }); },
+        togglePinyin: function () {
+          store.showPinyin = !store.showPinyin;
+          save();
+          render();
+        },
+        hearWord: function (id) { speakWord(wordById(id)); },
+        hearWordOnly: function (id) { speak(wordById(id).zh); },
+        hearSentence: function (id) { speak(wordById(id).sentence); },
+        hearQuestion: function (themeId) { speak(themeById(themeId).question); },
+        hearText: function (text) { speak(text); },
+        clearTrace: function () {
+          var canvas = document.getElementById("trace");
+          if (canvas && canvas._guide) canvas._guide();
+        },
+        /* speak check */
+        micTap: function () { if (check) startListening(); },
+        replayTarget: function () { if (check) speak(check.cfg.replayText); },
+        toggleParentMode: function () {
+          if (!check) return;
+          check.parentMode = !check.parentMode;
+          renderCheck();
+        },
+        toRecordMode: function () {
+          if (!check) return;
+          check.recordMode = true;
+          check.verdict = null;
+          renderCheck();
+        },
+        toggleRecord: function () { if (check) toggleRecord(); },
+        parentRight: function () { if (check) finishVerdict({ kind: "parentGood" }); },
+        parentWrong: function () {
+          if (check) finishVerdict({ kind: "parentWrong", target: normalizeZh(check.cfg.target) });
+        },
+        parentConfirm: function () {
+          if (!check) return;
+          check.verdict = null;
+          checkSaid();
+          renderCheck();
+        },
+        /* speak session */
+        revealHint: function () {
+          if (!session) return;
+          session.revealed = true;
+          renderSpeak();
+        },
+        speakNext: function () {
+          if (!session) return;
+          stopCheck();
+          if (session.idx + 1 >= session.rounds.length) session.finished = true;
+          else { session.idx += 1; session.revealed = false; session.said = false; }
+          renderSpeak();
+          window.scrollTo(0, 0);
+        },
+        /* quiz */
+        quizPick: function (id) {
+          var s = session;
+          if (!s || s.picked === s.questions[s.idx].word.id) return;
+          var q = s.questions[s.idx];
+          if (id === q.word.id) {
+            var firstTry = Object.keys(s.wrongPicks).length === 0;
+            if (firstTry) s.firstTryCorrect += 1;
+            record(q.word.id, screen.mode === "listen" ? "listen" : "char", firstTry);
+            s.picked = id;
+            chime(true);
+            speak(q.word.zh + "。" + q.word.sentence);
+          } else {
+            s.wrongPicks[id] = true;
+            chime(false);
+          }
+          renderQuiz();
+        },
+        quizNext: function () {
+          var s = session;
+          if (!s) return;
+          if (s.idx + 1 >= s.questions.length) s.finished = true;
+          else { s.idx += 1; s.picked = null; s.wrongPicks = {}; s.heardFor = null; }
+          renderQuiz();
+          window.scrollTo(0, 0);
+        },
+        /* sentence builder */
+        placeTile: function (key) {
+          var s = session;
+          if (!s || s.done) return;
+          var tile = s.tiles.filter(function (t) { return t.key === key; })[0];
+          if (!tile || s.placed.some(function (p) { return p.key === key; })) return;
+          s.placed.push(tile);
+          speak(tile.text, 0.9);
+          var word = s.rounds[s.idx];
+          if (s.placed.length === word.tiles.length) {
+            var built = s.placed.map(function (p) { return p.text; }).join("");
+            if (built === word.tiles.join("")) {
+              s.done = true;
+              record(word.id, "sentence");
+              chime(true);
+              speak("拼对啦！" + word.sentence);
+            } else {
+              chime(false);
+            }
+          }
+          renderSentence();
+        },
+        unplaceTile: function (i) {
+          var s = session;
+          if (!s || s.done) return;
+          s.placed.splice(i, 1);
+          renderSentence();
+        },
+        sentenceNext: function () {
+          var s = session;
+          if (!s) return;
+          stopCheck();
+          if (s.idx + 1 >= s.rounds.length) s.finished = true;
+          else {
+            s.idx += 1;
+            s.placed = [];
+            s.done = false;
+            s.tiles = shuffle(s.rounds[s.idx].tiles.map(function (t, i) { return { text: t, key: i }; }));
+          }
+          renderSentence();
+          window.scrollTo(0, 0);
+        },
+        /* parent */
+        askReset: function () { confirmReset = true; renderParent(); },
+        cancelReset: function () { confirmReset = false; renderParent(); },
+        doReset: function () {
+          store.words = {};
+          store.lastPlayedDay = null;
+          save();
+          confirmReset = false;
+          renderParent();
+        }
+      };
+
+      render();
+    </script>
+  </body>
+</html>
